@@ -1,0 +1,45 @@
+# Guide for AI Agents
+
+Welcome to the **ProxyHosts** project. This document outlines the development standards and practices that all AI agents (including yourself) must follow when contributing to this codebase.
+
+## 1. Development Process: TDD (Test-Driven Development)
+
+All development in this project MUST follow a strict TDD cycle:
+
+1.  **Red**: Write a failing unit test that describes the new functionality.
+2.  **Green**: Write the minimum amount of code required to make the test pass.
+3.  **Refactor**: Clean up the code while ensuring tests remain green.
+
+### Tools for TDD Cycle:
+- **JUnit**: Use for all unit tests.
+- **Kover**: Ensure high test coverage. AI agents should aim for at least 80% coverage on new logic.
+- **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task.
+
+## 2. Architecture: Clean Android Architecture
+
+This project follows **Clean Architecture** principles as recommended by Google:
+
+- **Data Layer**: Repositories, Data Sources, API/Database models.
+- **Domain Layer**: Business logic, UseCases (Interactors), Domain models. This layer should be pure Kotlin and have no dependencies on Android or other layers (except for abstraction).
+- **Presentation Layer**: ViewModels, Compose UI, State holders.
+
+### Segregation and Multi-module Support:
+- Multi-module structure is encouraged for better segregation of concerns.
+- Avoid "God modules." If a feature is large enough, consider creating a dedicated feature module.
+- Follow the **Dependency Rule**: Dependencies should only point inwards toward the Domain layer.
+
+## 3. Best Practices
+
+- **Google Best Practices**: Follow the [official Android Guide to App Architecture](https://developer.android.com/topic/architecture).
+- **Compose**: Use Jetpack Compose for all UI.
+- **State Management**: Use `StateFlow` and `collectAsStateWithLifecycle` for reactive UI updates.
+- **Dependency Injection**: Use Hilt (or Koin if specified later) for DI.
+- **Naming Conventions**: Follow official Kotlin and Android naming conventions.
+
+## 4. Submission Checklist
+
+Before submitting your changes, ensure:
+1.  All new and existing tests pass (`./gradlew test`).
+2.  Test coverage is maintained or improved (`./gradlew koverHtmlReport`).
+3.  No new Detekt issues are introduced (`./gradlew detekt`).
+4.  The code follows the Clean Architecture layers correctly.
