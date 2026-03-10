@@ -17,7 +17,7 @@ A local VPN app where users can manage hostname-to-IP mappings. The app routes t
 ## 2. Development Phases
 
 ### Phase 1: Core Foundation & Data Layer
-- [ ] **DI Setup**: Configure Hilt for the project.
+- [x] **DI Setup**: Configure Hilt for the project.
 - [ ] **Domain Models**: Define `HostEntry` (host, ip, description, enabled).
 - [ ] **Data Layer (Persistence)**:
     - Setup Room database and `HostEntryDao`.
