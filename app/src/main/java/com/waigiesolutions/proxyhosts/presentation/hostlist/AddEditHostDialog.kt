@@ -1,0 +1,70 @@
+package com.waigiesolutions.proxyhosts.presentation.hostlist
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+
+@Suppress("FunctionNaming")
+@Composable
+fun AddEditHostDialog(
+    onDismiss: () -> Unit,
+    onSave: (HostEntry) -> Unit,
+    entry: HostEntry? = null
+) {
+    var host by remember { mutableStateOf(entry?.host ?: "") }
+    var ip by remember { mutableStateOf(entry?.ip ?: "") }
+    var description by remember { mutableStateOf(entry?.description ?: "") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (entry == null) "Add Host Entry" else "Edit Host Entry") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = host,
+                    onValueChange = { host = it },
+                    label = { Text("Hostname") }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = ip,
+                    onValueChange = { ip = it },
+                    label = { Text("IP Address") }
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = description,
+                    onValueChange = { description = it },
+                    label = { Text("Description") }
+                )
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    onSave(HostEntry(id = entry?.id ?: 0, host = host, ip = ip, description = description))
+                }
+            ) {
+                Text("Save")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
