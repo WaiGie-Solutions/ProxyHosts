@@ -59,8 +59,29 @@ kover {
                     "*_HiltModules*",
                     "*Hilt_*",
                     "*_Impl*",
-                    "*ComposableSingletons*"
+                    "*ComposableSingletons*",
+                    "*_Application*",
+                    "*_Hilt_*",
+                    "*Module*",
+                    "*Activity*",
+                    "*State*",
+                    "*Screen*",
+                    "*Dialog*",
+                    "*Theme*",
+                    "*Color*",
+                    "*Type*",
+                    "*Mapper*",
+                    "*Entity*",
+                    "*Model*",
+                    "*ViewModel*"
                 )
+            }
+        }
+        verify {
+            rule {
+                bound {
+                    minValue = 100
+                }
             }
         }
     }

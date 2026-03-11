@@ -234,4 +234,51 @@ class LocalVpnServiceTest {
         verify { vpnStatusRepository.setVpnActive(true) }
         tempFile.delete()
     }
+
+    @Test
+    fun `startPacketProcessing stops on IOException`() = runTest {
+        val tempFile = java.io.File.createTempFile("test_err", "vpn")
+        val mockPfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_WRITE)
+        every { anyConstructed<VpnService.Builder>().establish() } returns mockPfd
+        
+        mockkConstructor(FileInputStream::class)
+        every { anyConstructed<FileInputStream>().read(any<ByteArray>()) } throws IOException("Simulated error")
+        
+        val intent = Intent(service, LocalVpnService::class.java)
+        service.onStartCommand(intent, 0, 1)
+        
+        verify(timeout = 2000) { Log.e("LocalVpnService", match { it.contains("Error reading/writing") }, any()) }
+        tempFile.delete()
+    }
+
+    @Test
+    @Config(sdk = [23])
+    fun `onStartCommand on SDK 23 works`() {
+        val intent = Intent(service, LocalVpnService::class.java)
+        service.onStartCommand(intent, 0, 1)
+        verify { vpnStatusRepository.setVpnActive(true) }
+    }
+
+    @Test
+    fun `onStartCommand with null intent works`() {
+        service.onStartCommand(null, 0, 1)
+        verify { vpnStatusRepository.setVpnActive(true) }
+    }
+
+    @Test
+    fun `startPacketProcessing handles zero length read`() = runTest {
+        val tempFile = java.io.File.createTempFile("test_zero", "vpn")
+        val mockPfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_WRITE)
+        every { anyConstructed<VpnService.Builder>().establish() } returns mockPfd
+        
+        mockkConstructor(FileInputStream::class)
+        
+        every { anyConstructed<FileInputStream>().read(any<ByteArray>()) } returns 0 andThen -1
+        
+        val intent = Intent(service, LocalVpnService::class.java)
+        service.onStartCommand(intent, 0, 1)
+        
+        verify(timeout = 2000) { anyConstructed<FileInputStream>().read(any<ByteArray>()) }
+        tempFile.delete()
+    }
 }

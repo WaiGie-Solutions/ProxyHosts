@@ -179,17 +179,22 @@ class DnsPacketProcessorTest {
         coEvery { dnsResolver.resolve(any()) } returns "10.0.2.2"
         // Build a query with many set bits in IP header to cause checksum overflow
         val highIpPacket = buildMockDnsQueryPacket("example.com")
-        // Corrupt parts of the IP header that don't affect parsing but affect checksum
-        // Indices 4-8 are identification, flags, fragment offset, TTL.
         for (i in 4..8) {
             highIpPacket[i] = 0xFF.toByte()
         }
-        // Indices 12-19 are source and dest IP.
         for (i in 12..19) {
             highIpPacket[i] = 0xFF.toByte()
         }
         val result = processor.process(highIpPacket)
         assertNotNull(result)
+    }
+
+    @Test
+    fun `process should return null for short IHL`() = runTest {
+        val packet = buildMockPacket()
+        packet[0] = 0x44.toByte() // IHL = 4 * 4 = 16 bytes
+        val result = processor.process(packet)
+        assertNull(result)
     }
 
     private fun buildMockPacket(protocol: Int = 17, destPort: Int = 53, dnsData: ByteArray = byteArrayOf()): ByteArray {

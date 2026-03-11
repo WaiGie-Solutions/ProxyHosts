@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
@@ -45,12 +46,17 @@ class HostListViewModelTest {
     @Test
     fun `initial state should load entries`() = runTest {
         val entries = listOf(HostEntry(1, "host1", "ip1", "desc1", true))
-        coEvery { getHostEntriesUseCase() } returns flowOf(entries)
+        val flow = kotlinx.coroutines.flow.MutableSharedFlow<List<HostEntry>>()
+        coEvery { getHostEntriesUseCase() } returns flow
 
         viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        runCurrent()
+        
+        flow.emit(entries)
         advanceUntilIdle()
 
         assertEquals(entries, viewModel.state.value.entries)
+        assertEquals(false, viewModel.state.value.isLoading)
     }
 
     @Test

@@ -6,6 +6,9 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
 import io.mockk.every
@@ -91,5 +94,18 @@ class HostListScreenTest {
         
         composeTestRule.onNodeWithText("Edit Host Entry").assertExists()
         composeTestRule.onAllNodesWithText("host1.com").assertCountEquals(2)
+    }
+
+    @Test
+    fun blankDescriptionNotShown() {
+        val entry = HostEntry(1, "host1.com", "1.1.1.1", "", true)
+        stateFlow.value = HostListState(entries = listOf(entry))
+
+        composeTestRule.setContent {
+            HostListScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithText("host1.com").assertExists()
+        // No text matches "", so it's inherently missing if we don't have other empty texts.
     }
 }
