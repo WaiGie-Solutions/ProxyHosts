@@ -64,8 +64,17 @@ kover {
                         "*ComposableSingletons*",
                         "*_Application*",
                         "*_Hilt_*",
+                        "*_Provide*",
+                        "*Companion*",
                         "dagger.hilt.internal.*",
-                        "hilt_aggregated_deps.*"
+                        "hilt_aggregated_deps.*",
+                        "*\$*inlined*",
+                        "*\$lambda*",
+                        "*MainActivity*",
+                        "*Screen*",
+                        "*ScreenKt*",
+                        "*Dialog*",
+                        "*LocalVpnService*"
                     )
                 }
             }

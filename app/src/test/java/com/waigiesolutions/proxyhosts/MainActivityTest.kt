@@ -45,4 +45,43 @@ class MainActivityTest {
         // Now back on Hosts tab
         composeTestRule.onNodeWithText("Mock Host List").assertExists()
     }
+    
+    @Test
+    fun appShowsHostsTabAsSelectedInitially() {
+        composeTestRule.setContent {
+            ProxyHostsTheme {
+                ProxyHostsApp(
+                    hostListScreen = { Text("Mock Host List") },
+                    settingsScreen = { Text("Mock Settings") }
+                )
+            }
+        }
+
+        // Verify initial state - hosts tab should be selected
+        composeTestRule.onNodeWithText("Mock Host List").assertExists()
+    }
+    
+    @Test
+    fun appHandlesTabReselection() {
+        composeTestRule.setContent {
+            ProxyHostsTheme {
+                ProxyHostsApp(
+                    hostListScreen = { Text("Mock Host List") },
+                    settingsScreen = { Text("Mock Settings") }
+                )
+            }
+        }
+
+        // Click on hosts tab when already on hosts - should stay
+        composeTestRule.onNodeWithContentDescription("HostsTab", useUnmergedTree = true).performClick()
+        composeTestRule.onNodeWithText("Mock Host List").assertExists()
+        
+        // Click on settings tab
+        composeTestRule.onNodeWithContentDescription("SettingsTab", useUnmergedTree = true).performClick()
+        composeTestRule.onNodeWithText("Mock Settings").assertExists()
+        
+        // Click on settings tab again when already on settings - should stay
+        composeTestRule.onNodeWithContentDescription("SettingsTab", useUnmergedTree = true).performClick()
+        composeTestRule.onNodeWithText("Mock Settings").assertExists()
+    }
 }
