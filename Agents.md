@@ -14,6 +14,7 @@ All development in this project MUST follow a strict TDD cycle:
 - **JUnit**: Use for all unit tests.
 - **Kover**: Ensure high test coverage. AI agents should aim for at least 80% coverage on new logic.
 - **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task. **The use of `@Suppress` tags to bypass static analysis rules is strictly prohibited.** All issues must be addressed by refactoring or adjusting project-wide configuration if truly necessary.
+- **Android Lint**: Run `./gradlew lint` to check for Android-specific issues. All linting issues (including warnings) must be resolved before completing a task.
 
 ## 2. Architecture: Clean Android Architecture
 
@@ -42,4 +43,5 @@ Before submitting your changes, ensure:
 1.  All new and existing tests pass (`./gradlew test`).
 2.  Test coverage is maintained or improved (`./gradlew koverHtmlReport`).
 3.  No new Detekt issues are introduced (`./gradlew detekt`).
-4.  The code follows the Clean Architecture layers correctly.
+4.  No new Android Lint issues are introduced (`./gradlew lint`).
+5.  The code follows the Clean Architecture layers correctly.
