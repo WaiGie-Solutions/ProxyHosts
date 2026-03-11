@@ -81,4 +81,18 @@ class SettingsViewModelTest {
         
         assertEquals(null, viewModel.state.value.permissionIntent)
     }
+
+    @Test
+    fun `onPermissionResult with OK should start VPN`() = runTest {
+        viewModel.onPermissionResult(android.app.Activity.RESULT_OK)
+        
+        verify { vpnManager.startVpn() }
+    }
+
+    @Test
+    fun `onPermissionResult should clear permissionIntent`() = runTest {
+        viewModel.onPermissionResult(android.app.Activity.RESULT_CANCELED)
+        
+        assertEquals(null, viewModel.state.value.permissionIntent)
+    }
 }

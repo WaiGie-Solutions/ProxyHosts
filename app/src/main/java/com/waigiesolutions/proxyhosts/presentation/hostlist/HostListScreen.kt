@@ -20,9 +20,6 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -35,27 +32,19 @@ fun HostListScreen(
     viewModel: HostListViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var showDialog by remember { mutableStateOf(false) }
-    var editingEntry by remember { mutableStateOf<HostEntry?>(null) }
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                editingEntry = null
-                showDialog = true
-            }) {
+            FloatingActionButton(onClick = { viewModel.showAddDialog() }) {
                 Icon(Icons.Default.Add, contentDescription = "Add Host Entry")
             }
         }
     ) { padding ->
-        if (showDialog) {
+        if (state.showDialog) {
             AddEditHostDialog(
-                entry = editingEntry,
-                onDismiss = { showDialog = false },
-                onSave = { entry ->
-                    viewModel.saveHostEntry(entry)
-                    showDialog = false
-                }
+                entry = state.editingEntry,
+                onDismiss = { viewModel.dismissDialog() },
+                onSave = { entry -> viewModel.saveHostEntry(entry) }
             )
         }
         LazyColumn(
@@ -68,10 +57,7 @@ fun HostListScreen(
                     entry = entry,
                     onToggle = { viewModel.toggleHostEntry(entry) },
                     onDelete = { viewModel.deleteHostEntry(entry) },
-                    onClick = {
-                        editingEntry = entry
-                        showDialog = true
-                    },
+                    onClick = { viewModel.showEditDialog(entry) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(8.dp)

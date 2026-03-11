@@ -71,9 +71,10 @@ kover {
                         "*\$*inlined*",
                         "*\$lambda*",
                         "*MainActivity*",
-                        "*Screen*",
-                        "*ScreenKt*",
-                        "*Dialog*",
+                        "*\$HostListScreen*",
+                        "*\$AddEditHostDialog*",
+                        "*\$SettingsScreen*",
+                        "*\$HostEntryItem*",
                         "*LocalVpnService*"
                     )
                 }

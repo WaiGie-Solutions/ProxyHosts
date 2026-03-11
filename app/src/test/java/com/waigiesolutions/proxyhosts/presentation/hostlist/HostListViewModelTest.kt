@@ -105,4 +105,66 @@ class HostListViewModelTest {
 
         coVerify { saveHostEntryUseCase(entry) }
     }
+
+    @Test
+    fun `showAddDialog should set showDialog to true with null editingEntry`() = runTest {
+        coEvery { getHostEntriesUseCase() } returns flowOf(emptyList())
+
+        viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        advanceUntilIdle()
+
+        viewModel.showAddDialog()
+
+        assertEquals(true, viewModel.state.value.showDialog)
+        assertEquals(null, viewModel.state.value.editingEntry)
+    }
+
+    @Test
+    fun `showEditDialog should set showDialog to true with entry`() = runTest {
+        val entry = HostEntry(1, "host1", "ip1", "desc1", true)
+        coEvery { getHostEntriesUseCase() } returns flowOf(listOf(entry))
+
+        viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        advanceUntilIdle()
+
+        viewModel.showEditDialog(entry)
+
+        assertEquals(true, viewModel.state.value.showDialog)
+        assertEquals(entry, viewModel.state.value.editingEntry)
+    }
+
+    @Test
+    fun `dismissDialog should set showDialog to false with null editingEntry`() = runTest {
+        val entry = HostEntry(1, "host1", "ip1", "desc1", true)
+        coEvery { getHostEntriesUseCase() } returns flowOf(listOf(entry))
+
+        viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        advanceUntilIdle()
+
+        viewModel.showEditDialog(entry)
+        assertEquals(true, viewModel.state.value.showDialog)
+
+        viewModel.dismissDialog()
+
+        assertEquals(false, viewModel.state.value.showDialog)
+        assertEquals(null, viewModel.state.value.editingEntry)
+    }
+
+    @Test
+    fun `saveHostEntry should dismiss dialog after saving`() = runTest {
+        val entry = HostEntry(1, "host1", "ip1", "desc1", true)
+        coEvery { getHostEntriesUseCase() } returns flowOf(emptyList())
+        coEvery { saveHostEntryUseCase(any()) } returns Unit
+
+        viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        advanceUntilIdle()
+
+        viewModel.showAddDialog()
+        assertEquals(true, viewModel.state.value.showDialog)
+
+        viewModel.saveHostEntry(entry)
+        advanceUntilIdle()
+
+        assertEquals(false, viewModel.state.value.showDialog)
+    }
 }

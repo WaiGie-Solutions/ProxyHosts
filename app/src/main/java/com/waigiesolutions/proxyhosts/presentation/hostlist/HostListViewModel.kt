@@ -39,6 +39,18 @@ class HostListViewModel @Inject constructor(
             .launchIn(viewModelScope)
     }
 
+    fun showAddDialog() {
+        _state.update { it.copy(showDialog = true, editingEntry = null) }
+    }
+
+    fun showEditDialog(entry: HostEntry) {
+        _state.update { it.copy(showDialog = true, editingEntry = entry) }
+    }
+
+    fun dismissDialog() {
+        _state.update { it.copy(showDialog = false, editingEntry = null) }
+    }
+
     fun toggleHostEntry(entry: HostEntry) {
         viewModelScope.launch {
             saveHostEntryUseCase(entry.copy(enabled = !entry.enabled))
@@ -48,6 +60,7 @@ class HostListViewModel @Inject constructor(
     fun saveHostEntry(entry: HostEntry) {
         viewModelScope.launch {
             saveHostEntryUseCase(entry)
+            dismissDialog()
         }
     }
 

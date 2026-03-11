@@ -41,6 +41,13 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    fun onPermissionResult(resultCode: Int) {
+        if (resultCode == android.app.Activity.RESULT_OK) {
+            vpnManager.startVpn()
+        }
+        onPermissionHandled()
+    }
+
     fun onPermissionHandled() {
         _state.update { it.copy(permissionIntent = null) }
     }
