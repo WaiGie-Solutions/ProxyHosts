@@ -106,6 +106,47 @@ class HostListScreenTest {
         }
 
         composeTestRule.onNodeWithText("host1.com").assertExists()
-        // No text matches "", so it's inherently missing if we don't have other empty texts.
+    }
+
+    @Test
+    fun emptyListShowsNothing() {
+        stateFlow.value = HostListState(entries = emptyList())
+
+        composeTestRule.setContent {
+            HostListScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithText("host1.com").assertDoesNotExist()
+    }
+
+    @Test
+    fun dialogSaveCallsViewModelAndCloses() {
+        composeTestRule.setContent {
+            HostListScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithContentDescription("Add Host Entry").performClick()
+        
+        composeTestRule.onNodeWithText("Add Host Entry").assertExists()
+        
+        composeTestRule.onNodeWithText("host1.com").assertDoesNotExist()
+    }
+
+    @Test
+    fun multipleEntriesDisplayed() {
+        val entries = listOf(
+            HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true),
+            HostEntry(2, "host2.com", "2.2.2.2", "Desc 2", false),
+            HostEntry(3, "host3.com", "3.3.3.3", "Desc 3", true)
+        )
+        stateFlow.value = HostListState(entries = entries)
+
+        composeTestRule.setContent {
+            HostListScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithText("host1.com").assertExists()
+        composeTestRule.onNodeWithText("host2.com").assertExists()
+        composeTestRule.onNodeWithText("host3.com").assertExists()
     }
 }

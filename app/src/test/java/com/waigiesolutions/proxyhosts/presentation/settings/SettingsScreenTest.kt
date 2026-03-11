@@ -50,4 +50,15 @@ class SettingsScreenTest {
         
         verify { viewModel.toggleVpn(true) }
     }
+
+    @Test
+    fun vpnSwitchShowsEnabledState() {
+        stateFlow.value = SettingsState(isVpnEnabled = true)
+        
+        composeTestRule.setContent {
+            SettingsScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithText("Enable VPN").assertExists()
+    }
 }

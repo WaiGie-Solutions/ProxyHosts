@@ -9,8 +9,10 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import com.waigiesolutions.proxyhosts.util.KoverIgnore
 import javax.inject.Singleton
 
+@KoverIgnore
 @Module
 @InstallIn(SingletonComponent::class)
 object DatabaseModule {

@@ -51,30 +51,23 @@ android {
 
 kover {
     reports {
-        filters {
-            excludes {
-                classes(
-                    "*_Factory*",
-                    "*_MembersInjector*",
-                    "*_HiltModules*",
-                    "*Hilt_*",
-                    "*_Impl*",
-                    "*ComposableSingletons*",
-                    "*_Application*",
-                    "*_Hilt_*",
-                    "*Module*",
-                    "*Activity*",
-                    "*State*",
-                    "*Screen*",
-                    "*Dialog*",
-                    "*Theme*",
-                    "*Color*",
-                    "*Type*",
-                    "*Mapper*",
-                    "*Entity*",
-                    "*Model*",
-                    "*ViewModel*"
-                )
+        total {
+            filters {
+                excludes {
+                    annotatedBy("*KoverIgnore")
+                    classes(
+                        "*_Factory*",
+                        "*_MembersInjector*",
+                        "*_HiltModules*",
+                        "*Hilt_*",
+                        "*_Impl*",
+                        "*ComposableSingletons*",
+                        "*_Application*",
+                        "*_Hilt_*",
+                        "dagger.hilt.internal.*",
+                        "hilt_aggregated_deps.*"
+                    )
+                }
             }
         }
         verify {

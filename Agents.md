@@ -12,9 +12,47 @@ All development in this project MUST follow a strict TDD cycle:
 
 ### Tools for TDD Cycle:
 - **JUnit**: Use for all unit tests.
-- **Kover**: Ensure 100% code and branch coverage. AI agents must achieve 100% coverage on all logic before completing a task.
+- **Kover**: Ensure 100% code and branch coverage on business logic. ViewModels, UseCases, Repositories, and data sources must have 100% coverage.
 - **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task. **The use of `@Suppress` tags to bypass static analysis rules is strictly prohibited.** All issues must be addressed by refactoring or adjusting project-wide configuration if truly necessary.
 - **Android Lint**: Run `./gradlew lint` to check for Android-specific issues. All linting issues (including warnings) must be resolved before completing a task.
+
+### Testing Compose UI (No Device Required)
+
+This project uses **Robolectric** to run Compose UI tests on the JVM without requiring an emulator or physical device:
+
+- Compose UI tests go in `src/test/java/` (unit test folder), NOT `src/androidTest/`
+- Use `createComposeRule()` from `androidx.compose.ui.test.junit4`
+- Mock ViewModels using MockK and pass them directly to Composables
+- Example:
+  ```kotlin
+  @get:Rule val composeTestRule = createComposeRule()
+  
+  @Test fun testScreen() {
+      val mockViewModel = mockk<MyViewModel>(relaxed = true)
+      every { mockViewModel.state } returns MutableStateFlow(MyState())
+      
+      composeTestRule.setContent {
+          MyScreen(viewModel = mockViewModel)
+      }
+      
+      composeTestRule.onNodeWithText("Expected").assertExists()
+  }
+  ```
+
+### Appropriate Use of @KoverIgnore
+
+Only tag classes that genuinely don't make sense to include in coverage:
+- **DI Modules**: Hilt modules (`@Module`) contain only bindings, no business logic
+- **Qualifier Annotations**: `@Qualifier` annotations
+- **Android Entry Points**: `MainActivity`, `Application` classes
+- **Pure UI Utility**: Theme composables (if truly just styling)
+
+**DO NOT** use @KoverIgnore for:
+- ViewModels (business logic must be tested)
+- State classes (data classes with business fields)
+- UseCases (business logic)
+- Repositories (business logic)
+- Domain models (data classes)
 
 ## 2. Architecture: Clean Android Architecture
 

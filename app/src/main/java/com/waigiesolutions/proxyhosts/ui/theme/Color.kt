@@ -1,3 +1,5 @@
+@file:com.waigiesolutions.proxyhosts.util.KoverIgnore
+
 package com.waigiesolutions.proxyhosts.ui.theme
 
 import androidx.compose.ui.graphics.Color

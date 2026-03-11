@@ -40,7 +40,11 @@ class LocalVpnService : VpnService() {
     @Inject
     lateinit var dnsPacketProcessor: DnsPacketProcessor
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Inject
+    @com.waigiesolutions.proxyhosts.di.IoDispatcher
+    lateinit var ioDispatcher: kotlinx.coroutines.CoroutineDispatcher
+
+    private val serviceScope by lazy { CoroutineScope(SupervisorJob() + ioDispatcher) }
     private var vpnInterface: ParcelFileDescriptor? = null
 
     companion object {

@@ -51,6 +51,7 @@ class LocalVpnServiceTest {
         service.dnsResolver = mockk()
         service.vpnStatusRepository = vpnStatusRepository
         service.dnsPacketProcessor = mockk()
+        service.ioDispatcher = Dispatchers.Unconfined
         
         builderMock = mockk<VpnService.Builder>(relaxed = true)
         mockkConstructor(VpnService.Builder::class)
