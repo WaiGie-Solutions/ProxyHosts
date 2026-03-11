@@ -84,4 +84,19 @@ class HostListViewModelTest {
 
         coVerify { deleteHostEntryUseCase(entry) }
     }
+
+    @Test
+    fun `saveHostEntry should call saveHostEntryUseCase`() = runTest {
+        val entry = HostEntry(1, "host1", "ip1", "desc1", true)
+        coEvery { getHostEntriesUseCase() } returns flowOf(emptyList())
+        coEvery { saveHostEntryUseCase(any()) } returns Unit
+
+        viewModel = HostListViewModel(getHostEntriesUseCase, saveHostEntryUseCase, deleteHostEntryUseCase)
+        advanceUntilIdle()
+
+        viewModel.saveHostEntry(entry)
+        advanceUntilIdle()
+
+        coVerify { saveHostEntryUseCase(entry) }
+    }
 }

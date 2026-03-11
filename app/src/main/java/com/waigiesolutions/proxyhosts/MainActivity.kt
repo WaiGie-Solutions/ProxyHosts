@@ -33,40 +33,64 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ProxyHostsTheme {
-                val navController = rememberNavController()
-                Scaffold(
-                    bottomBar = {
-                        NavigationBar {
-                            val navBackStackEntry by navController.currentBackStackEntryAsState()
-                            val currentDestination = navBackStackEntry?.destination
-                            NavigationBarItem(
-                                selected = currentDestination?.hierarchy?.any { it.route == "host_list" } == true,
-                                onClick = { navController.navigate("host_list") },
-                                label = { Text("Hosts") },
-                                icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = null) }
-                            )
-                            NavigationBarItem(
-                                selected = currentDestination?.hierarchy?.any { it.route == "settings" } == true,
-                                onClick = { navController.navigate("settings") },
-                                label = { Text("Settings") },
-                                icon = { Icon(Icons.Default.Settings, contentDescription = null) }
-                            )
+                ProxyHostsApp()
+            }
+        }
+    }
+}
+
+@Composable
+fun ProxyHostsApp(
+    hostListScreen: @Composable () -> Unit = { HostListScreen() },
+    settingsScreen: @Composable () -> Unit = { SettingsScreen() }
+) {
+    val navController = rememberNavController()
+    Scaffold(
+        bottomBar = {
+            NavigationBar {
+                val navBackStackEntry by navController.currentBackStackEntryAsState()
+                val currentDestination = navBackStackEntry?.destination
+                NavigationBarItem(
+                    selected = currentDestination?.hierarchy?.any { it.route == "host_list" } == true,
+                    onClick = {
+                        navController.navigate("host_list") {
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                    }
-                ) { innerPadding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = "host_list",
-                        modifier = Modifier.padding(innerPadding)
-                    ) {
-                        composable("host_list") {
-                            HostListScreen()
+                    },
+                    label = { Text("Hosts") },
+                    icon = { Icon(Icons.AutoMirrored.Filled.List, contentDescription = "HostsTab") }
+                )
+                NavigationBarItem(
+                    selected = currentDestination?.hierarchy?.any { it.route == "settings" } == true,
+                    onClick = {
+                        navController.navigate("settings") {
+                            popUpTo(navController.graph.startDestinationId) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
                         }
-                        composable("settings") {
-                            SettingsScreen()
-                        }
-                    }
-                }
+                    },
+                    label = { Text("Settings") },
+                    icon = { Icon(Icons.Default.Settings, contentDescription = "SettingsTab") }
+                )
+            }
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = "host_list",
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable("host_list") {
+                hostListScreen()
+            }
+            composable("settings") {
+                settingsScreen()
             }
         }
     }

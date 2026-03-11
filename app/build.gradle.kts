@@ -41,6 +41,29 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+        }
+    }
+}
+
+kover {
+    reports {
+        filters {
+            excludes {
+                classes(
+                    "*_Factory*",
+                    "*_MembersInjector*",
+                    "*_HiltModules*",
+                    "*Hilt_*",
+                    "*_Impl*",
+                    "*ComposableSingletons*"
+                )
+            }
+        }
+    }
 }
 
 dependencies {
@@ -69,6 +92,11 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.7.8")
+    androidTestImplementation("io.mockk:mockk-android:1.14.9")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))

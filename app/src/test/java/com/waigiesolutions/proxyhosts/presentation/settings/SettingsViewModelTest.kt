@@ -70,4 +70,15 @@ class SettingsViewModelTest {
         viewModel.toggleVpn(false)
         verify { vpnManager.stopVpn() }
     }
+
+    @Test
+    fun `onPermissionHandled should clear permissionIntent`() = runTest {
+        val mockIntent = mockk<Intent>()
+        every { vpnManager.getPrepareIntent() } returns mockIntent
+        viewModel.toggleVpn(true)
+        
+        viewModel.onPermissionHandled()
+        
+        assertEquals(null, viewModel.state.value.permissionIntent)
+    }
 }

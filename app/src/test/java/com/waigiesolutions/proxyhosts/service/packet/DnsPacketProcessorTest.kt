@@ -14,6 +14,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import java.net.InetAddress
+import java.net.UnknownHostException
 import java.nio.ByteBuffer
 
 class DnsPacketProcessorTest {
@@ -125,6 +127,69 @@ class DnsPacketProcessorTest {
         val dnsQueryPacket = buildMockDnsQueryPacket("example.com")
         val result = processor.process(dnsQueryPacket)
         assertNull(result)
+    }
+
+    @Test
+    fun `process should return null when DNS message has no questions`() = runTest {
+        val noQuestionDns = byteArrayOf(
+            0x12.toByte(), 0x34.toByte(), // ID
+            0x01.toByte(), 0x00.toByte(), // Flags
+            0x00.toByte(), 0x00.toByte(), // QDCOUNT = 0
+            0x00.toByte(), 0x00.toByte(), // ANCOUNT
+            0x00.toByte(), 0x00.toByte(), // NSCOUNT
+            0x00.toByte(), 0x00.toByte()  // ARCOUNT
+        )
+        val packet = buildMockPacket(dnsData = noQuestionDns)
+        val result = processor.process(packet)
+        assertNull(result)
+    }
+
+    @Test
+    fun `process should return null when DNS message is malformed`() = runTest {
+        val malformedDns = byteArrayOf(0x01) // Too short
+        val packet = buildMockPacket(dnsData = malformedDns)
+        val result = processor.process(packet)
+        assertNull(result)
+    }
+
+    @Test
+    fun `process should return null when packet size is less than dnsOffset`() = runTest {
+        val smallPacket = buildMockPacket()
+        // Manually adjust IHL to be larger than packet size
+        smallPacket[0] = 0x4F.toByte() // IHL = 15 * 4 = 60 bytes, but packet is only ~28
+        val result = processor.process(smallPacket)
+        assertNull(result)
+    }
+
+    @Test
+    fun `process should return null when UnknownHostException occurs in resolveAndBuildPacket`() = runTest {
+        coEvery { dnsResolver.resolve(any()) } returns "10.0.0.1"
+        mockkStatic(InetAddress::class)
+        every { InetAddress.getByName("10.0.0.1") } throws UnknownHostException()
+        
+        val dnsQueryPacket = buildMockDnsQueryPacket("example.com")
+        val result = processor.process(dnsQueryPacket)
+        
+        assertNull(result)
+        unmockkStatic(InetAddress::class)
+    }
+
+    @Test
+    fun `process should handle checksum overflow correctly`() = runTest {
+        coEvery { dnsResolver.resolve(any()) } returns "10.0.2.2"
+        // Build a query with many set bits in IP header to cause checksum overflow
+        val highIpPacket = buildMockDnsQueryPacket("example.com")
+        // Corrupt parts of the IP header that don't affect parsing but affect checksum
+        // Indices 4-8 are identification, flags, fragment offset, TTL.
+        for (i in 4..8) {
+            highIpPacket[i] = 0xFF.toByte()
+        }
+        // Indices 12-19 are source and dest IP.
+        for (i in 12..19) {
+            highIpPacket[i] = 0xFF.toByte()
+        }
+        val result = processor.process(highIpPacket)
+        assertNotNull(result)
     }
 
     private fun buildMockPacket(protocol: Int = 17, destPort: Int = 53, dnsData: ByteArray = byteArrayOf()): ByteArray {
