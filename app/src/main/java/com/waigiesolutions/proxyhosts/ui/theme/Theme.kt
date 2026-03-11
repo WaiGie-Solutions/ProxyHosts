@@ -33,7 +33,6 @@ private val LightColorScheme = lightColorScheme(
     */
 )
 
-@Suppress("FunctionNaming")
 @Composable
 fun ProxyHostsTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),

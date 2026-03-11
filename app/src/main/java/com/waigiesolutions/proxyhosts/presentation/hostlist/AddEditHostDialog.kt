@@ -16,8 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import java.util.Locale
 
-@Suppress("FunctionNaming")
 @Composable
 fun AddEditHostDialog(
     onDismiss: () -> Unit,
@@ -55,7 +55,12 @@ fun AddEditHostDialog(
         confirmButton = {
             Button(
                 onClick = {
-                    onSave(HostEntry(id = entry?.id ?: 0, host = host, ip = ip, description = description))
+                    onSave(HostEntry(
+                        id = entry?.id ?: 0,
+                        host = host.trim().lowercase(Locale.ROOT),
+                        ip = ip.trim(),
+                        description = description.trim()
+                    ))
                 }
             ) {
                 Text("Save")

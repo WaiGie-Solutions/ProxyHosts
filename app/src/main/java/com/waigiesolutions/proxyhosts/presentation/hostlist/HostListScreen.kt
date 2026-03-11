@@ -30,7 +30,6 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
 
-@Suppress("FunctionNaming")
 @Composable
 fun HostListScreen(
     viewModel: HostListViewModel = hiltViewModel()
@@ -82,7 +81,6 @@ fun HostListScreen(
     }
 }
 
-@Suppress("FunctionNaming")
 @Composable
 fun HostEntryItem(
     entry: HostEntry,

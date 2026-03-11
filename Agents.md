@@ -13,7 +13,7 @@ All development in this project MUST follow a strict TDD cycle:
 ### Tools for TDD Cycle:
 - **JUnit**: Use for all unit tests.
 - **Kover**: Ensure high test coverage. AI agents should aim for at least 80% coverage on new logic.
-- **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task.
+- **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task. **The use of `@Suppress` tags to bypass static analysis rules is strictly prohibited.** All issues must be addressed by refactoring or adjusting project-wide configuration if truly necessary.
 
 ## 2. Architecture: Clean Android Architecture
 

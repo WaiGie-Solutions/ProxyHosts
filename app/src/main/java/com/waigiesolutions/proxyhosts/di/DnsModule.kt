@@ -1,7 +1,9 @@
 package com.waigiesolutions.proxyhosts.di
 
 import com.waigiesolutions.proxyhosts.data.dns.ConnectivityAirGapDetector
+import com.waigiesolutions.proxyhosts.data.dns.SystemExternalResolver
 import com.waigiesolutions.proxyhosts.domain.dns.AirGapDetector
+import com.waigiesolutions.proxyhosts.domain.dns.ExternalResolver
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -17,4 +19,10 @@ abstract class DnsModule {
     abstract fun bindAirGapDetector(
         impl: ConnectivityAirGapDetector
     ): AirGapDetector
+
+    @Binds
+    @Singleton
+    abstract fun bindExternalResolver(
+        impl: SystemExternalResolver
+    ): ExternalResolver
 }
