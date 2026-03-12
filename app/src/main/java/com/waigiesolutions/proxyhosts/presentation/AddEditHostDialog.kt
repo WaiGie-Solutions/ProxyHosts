@@ -1,4 +1,4 @@
-package com.waigiesolutions.proxyhosts.presentation.hostlist
+package com.waigiesolutions.proxyhosts.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -36,13 +36,15 @@ fun AddEditHostDialog(
                 OutlinedTextField(
                     value = host,
                     onValueChange = { host = it },
-                    label = { Text("Hostname") }
+                    label = { Text("Hostname") },
+                    singleLine = true
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = ip,
                     onValueChange = { ip = it },
-                    label = { Text("IP Address") }
+                    label = { Text("IP Address") },
+                    singleLine = true
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(

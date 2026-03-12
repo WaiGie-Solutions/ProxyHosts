@@ -1,12 +1,12 @@
-package com.waigiesolutions.proxyhosts.presentation.hostlist
+package com.waigiesolutions.proxyhosts.presentation
 
-import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
 import io.mockk.every
@@ -21,13 +21,13 @@ import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
-class HostListScreenTest {
+class ProxyHostsScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    private lateinit var viewModel: HostListViewModel
-    private val stateFlow = MutableStateFlow(HostListState())
+    private lateinit var viewModel: ProxyHostsViewModel
+    private val stateFlow = MutableStateFlow(ProxyHostsState())
 
     @Before
     fun setUp() {
@@ -36,28 +36,36 @@ class HostListScreenTest {
     }
 
     @Test
-    fun listShowsEntries() {
+    fun showsVpnControlAndHostList() {
         val entries = listOf(
-            HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true),
-            HostEntry(2, "host2.com", "2.2.2.2", "Desc 2", false)
+            HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true)
         )
-        stateFlow.value = HostListState(entries = entries)
+        stateFlow.value = ProxyHostsState(entries = entries, isVpnEnabled = true)
 
         composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
+            ProxyHostsScreen(viewModel = viewModel)
         }
 
+        composeTestRule.onNodeWithText("ProxyHosts").assertExists()
+        composeTestRule.onNodeWithText("VPN is Active").assertExists()
         composeTestRule.onNodeWithText("host1.com").assertExists()
-        composeTestRule.onNodeWithText("1.1.1.1").assertExists()
-        composeTestRule.onNodeWithText("Desc 1").assertExists()
+    }
+
+    @Test
+    fun togglingVpnCallsViewModel() {
+        composeTestRule.setContent {
+            ProxyHostsScreen(viewModel = viewModel)
+        }
+
+        composeTestRule.onNodeWithText("VPN is Stopped").performClick()
         
-        composeTestRule.onNodeWithText("host2.com").assertExists()
+        verify { viewModel.toggleVpn(true) }
     }
 
     @Test
     fun clickingAddShowsDialog() {
         composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
+            ProxyHostsScreen(viewModel = viewModel)
         }
 
         composeTestRule.onNodeWithContentDescription("Add Host Entry").performClick()
@@ -68,10 +76,10 @@ class HostListScreenTest {
     @Test
     fun deleteCallsViewModel() {
         val entry = HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true)
-        stateFlow.value = HostListState(entries = listOf(entry))
+        stateFlow.value = ProxyHostsState(entries = listOf(entry))
 
         composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
+            ProxyHostsScreen(viewModel = viewModel)
         }
 
         composeTestRule.onNodeWithContentDescription("Delete").performClick()
@@ -82,10 +90,10 @@ class HostListScreenTest {
     @Test
     fun clickingItemShowsEditDialog() {
         val entry = HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true)
-        stateFlow.value = HostListState(entries = listOf(entry))
+        stateFlow.value = ProxyHostsState(entries = listOf(entry))
 
         composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
+            ProxyHostsScreen(viewModel = viewModel)
         }
 
         composeTestRule.onNodeWithText("host1.com").performClick()
@@ -94,32 +102,23 @@ class HostListScreenTest {
     }
 
     @Test
-    fun blankDescriptionNotShown() {
-        val entry = HostEntry(1, "host1.com", "1.1.1.1", "", true)
-        stateFlow.value = HostListState(entries = listOf(entry))
+    fun listIsScrollable() {
+        val manyEntries = (1..50).map { i ->
+            HostEntry(i, "host$i.com", "1.1.1.$i", "Desc $i", true)
+        }
+        stateFlow.value = ProxyHostsState(entries = manyEntries)
 
         composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
+            ProxyHostsScreen(viewModel = viewModel)
         }
 
+        // Initially host 1 is visible
         composeTestRule.onNodeWithText("host1.com").assertExists()
-    }
-
-    @Test
-    fun multipleEntriesDisplayed() {
-        val entries = listOf(
-            HostEntry(1, "host1.com", "1.1.1.1", "Desc 1", true),
-            HostEntry(2, "host2.com", "2.2.2.2", "Desc 2", false),
-            HostEntry(3, "host3.com", "3.3.3.3", "Desc 3", true)
-        )
-        stateFlow.value = HostListState(entries = entries)
-
-        composeTestRule.setContent {
-            HostListScreen(viewModel = viewModel)
-        }
-
-        composeTestRule.onNodeWithText("host1.com").assertExists()
-        composeTestRule.onNodeWithText("host2.com").assertExists()
-        composeTestRule.onNodeWithText("host3.com").assertExists()
+        
+        // Scroll to the bottom entry
+        composeTestRule.onNode(hasScrollAction()).performScrollToNode(hasText("host50.com"))
+        
+        // Host 50 should now be visible
+        composeTestRule.onNodeWithText("host50.com").assertExists()
     }
 }

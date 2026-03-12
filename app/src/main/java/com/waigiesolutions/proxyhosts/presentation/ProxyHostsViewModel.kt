@@ -1,8 +1,9 @@
-package com.waigiesolutions.proxyhosts.presentation.hostlist
+package com.waigiesolutions.proxyhosts.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import com.waigiesolutions.proxyhosts.domain.service.VpnManager
 import com.waigiesolutions.proxyhosts.domain.usecase.DeleteHostEntryUseCase
 import com.waigiesolutions.proxyhosts.domain.usecase.GetHostEntriesUseCase
 import com.waigiesolutions.proxyhosts.domain.usecase.SaveHostEntryUseCase
@@ -17,17 +18,19 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HostListViewModel @Inject constructor(
+class ProxyHostsViewModel @Inject constructor(
     private val getHostEntriesUseCase: GetHostEntriesUseCase,
     private val saveHostEntryUseCase: SaveHostEntryUseCase,
-    private val deleteHostEntryUseCase: DeleteHostEntryUseCase
+    private val deleteHostEntryUseCase: DeleteHostEntryUseCase,
+    private val vpnManager: VpnManager
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(HostListState())
-    val state: StateFlow<HostListState> = _state.asStateFlow()
+    private val _state = MutableStateFlow(ProxyHostsState())
+    val state: StateFlow<ProxyHostsState> = _state.asStateFlow()
 
     init {
         loadHostEntries()
+        observeVpnStatus()
     }
 
     private fun loadHostEntries() {
@@ -37,6 +40,38 @@ class HostListViewModel @Inject constructor(
                 _state.update { it.copy(entries = entries, isLoading = false) }
             }
             .launchIn(viewModelScope)
+    }
+
+    private fun observeVpnStatus() {
+        vpnManager.isVpnActive
+            .onEach { isActive ->
+                _state.update { it.copy(isVpnEnabled = isActive) }
+            }
+            .launchIn(viewModelScope)
+    }
+
+    fun toggleVpn(enabled: Boolean) {
+        if (enabled) {
+            val intent = vpnManager.getPrepareIntent()
+            if (intent != null) {
+                _state.update { it.copy(permissionIntent = intent) }
+            } else {
+                vpnManager.startVpn()
+            }
+        } else {
+            vpnManager.stopVpn()
+        }
+    }
+
+    fun onPermissionResult(resultCode: Int) {
+        if (resultCode == android.app.Activity.RESULT_OK) {
+            vpnManager.startVpn()
+        }
+        onPermissionHandled()
+    }
+
+    fun onPermissionHandled() {
+        _state.update { it.copy(permissionIntent = null) }
     }
 
     fun showAddDialog() {

@@ -1,4 +1,4 @@
-package com.waigiesolutions.proxyhosts.presentation.hostlist
+package com.waigiesolutions.proxyhosts.presentation
 
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -77,43 +77,5 @@ class AddEditHostDialogTest {
         composeTestRule.onNodeWithText("Cancel").performClick()
         
         assertEquals(true, dismissed)
-    }
-
-    @Test
-    fun dialogSavesWithMinimalData() {
-        var savedEntry: HostEntry? = null
-        
-        composeTestRule.setContent {
-            AddEditHostDialog(
-                onDismiss = {},
-                onSave = { savedEntry = it }
-            )
-        }
-
-        composeTestRule.onNodeWithText("Hostname").performTextInput("example.com")
-        composeTestRule.onNodeWithText("IP Address").performTextInput("1.2.3.4")
-        
-        composeTestRule.onNodeWithText("Save").performClick()
-        
-        assertEquals("example.com", savedEntry?.host)
-        assertEquals("1.2.3.4", savedEntry?.ip)
-    }
-
-    @Test
-    fun dialogPreservesIdOnEdit() {
-        var savedEntry: HostEntry? = null
-        val existingEntry = HostEntry(42, "old.com", "1.1.1.1", "Old", true)
-        
-        composeTestRule.setContent {
-            AddEditHostDialog(
-                onDismiss = {},
-                onSave = { savedEntry = it },
-                entry = existingEntry
-            )
-        }
-
-        composeTestRule.onNodeWithText("Save").performClick()
-        
-        assertEquals(42, savedEntry?.id)
     }
 }

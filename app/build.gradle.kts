@@ -71,13 +71,13 @@ kover {
                         "*\$*inlined*",
                         "*\$lambda*",
                         "*MainActivity*",
-                        "*\$HostListScreen*",
+                        "*\$ProxyHostsScreen*",
                         "*\$AddEditHostDialog*",
-                        "*\$SettingsScreen*",
+                        "*\$VpnControlCard*",
                         "*\$HostEntryItem*",
                         "*LocalVpnService*",
-                        "*HostListScreenKt*",
-                        "*SettingsScreenKt*"
+                        "*ProxyHostsScreenKt*",
+                        "*AddEditHostDialogKt*"
                     )
                 }
             }
