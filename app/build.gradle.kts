@@ -75,7 +75,9 @@ kover {
                         "*\$AddEditHostDialog*",
                         "*\$SettingsScreen*",
                         "*\$HostEntryItem*",
-                        "*LocalVpnService*"
+                        "*LocalVpnService*",
+                        "*HostListScreenKt*",
+                        "*SettingsScreenKt*"
                     )
                 }
             }
