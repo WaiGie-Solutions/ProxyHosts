@@ -1,119 +1,132 @@
 # Guide for AI Agents
 
-Welcome to the **ProxyHosts** project. This document outlines the development standards and practices that all AI agents (including yourself) must follow when contributing to this codebase.
+Welcome to the **ProxyHosts** project. This document outlines the development standards and practices for all AI agents contributing to this codebase.
 
 ## 1. Development Process: TDD (Test-Driven Development)
 
-All development in this project MUST follow a strict TDD cycle:
+Follow a strict TDD cycle: (1) Write a failing test, (2) Write minimal code to pass, (3) Refactor while keeping tests green.
 
-1.  **Red**: Write a failing unit test that describes the new functionality.
-2.  **Green**: Write the minimum amount of code required to make the test pass.
-3.  **Refactor**: Clean up the code while ensuring tests remain green.
+### Tools
+- **JUnit**: Unit tests
+- **Kover**: 100% coverage required for ViewModels, UseCases, Repositories, data sources
+- **Detekt**: Static analysis - no `@Suppress` allowed
+- **Android Lint**: `./gradlew lint` - all issues must be resolved
 
-### Tools for TDD Cycle:
-- **JUnit**: Use for all unit tests.
-- **Kover**: Ensure 100% code and branch coverage on business logic. ViewModels, UseCases, Repositories, and data sources must have 100% coverage.
-- **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task. **The use of `@Suppress` tags to bypass static analysis rules is strictly prohibited.** All issues must be addressed by refactoring or adjusting project-wide configuration if truly necessary.
-- **Android Lint**: Run `./gradlew lint` to check for Android-specific issues. All linting issues (including warnings) must be resolved before completing a task.
+### Commands
 
-### Testing Overview: test vs androidTest Folders
+```bash
+# Build
+./gradlew assembleDebug          # Debug APK
+./gradlew assembleRelease        # Release APK
+./gradlew build                  # Full build with checks
 
-This project uses **Robolectric** for tests that need Android framework, and plain **JUnit** for pure Kotlin/business logic tests.
+# Testing
+./gradlew test                   # All unit tests
+./gradlew test --tests "com.example.MyTest"           # Single class
+./gradlew test --tests "com.example.MyTest.testMethod" # Single method
+./gradlew test --tests "*ViewModel*"                   # Pattern match
 
-**Use plain JUnit for (no Robolectric needed):**
-- Domain layer tests (UseCases, models)
-- Repository tests (mock dependencies)
-- Tests that mock Android classes using MockK
-- Pure Kotlin logic
+# Code Quality
+./gradlew detekt                # Static analysis
+./gradlew lint                  # Android Lint
+./gradlew koverHtmlReport       # Coverage report
+./gradlew koverVerify           # Verify 90% threshold
+```
 
-**Use Robolectric for:**
-- Compose UI tests (requires `createComposeRule()`)
-- Tests that directly use Android framework classes (Activity, Service, etc.)
-- Tests that cannot mock Android dependencies
+### Testing: test vs androidTest
 
-**All tests go in `src/test/java/`** - Avoid `src/androidTest/` as this project doesn't use instrumented tests.
+Use plain **JUnit** for: domain tests, repository tests (mocked), pure Kotlin logic.
+Use **Robolectric** for: Compose UI tests, Android framework classes.
 
-### All Composable Functions Must Be Tested
+All tests go in `src/test/java/`.
 
-Every `@Composable` function should have unit tests that verify its behavior, interactions, and UI elements. This includes:
-- Screen composables
-- Component composables (cards, dialogs, list items)
-- Even small reusable UI components
-- **Dialog composables** - Must test dialog content, button actions, and dismiss behavior
+### Composable Testing
 
-Example:
+Every `@Composable` must be tested. Dialogs must test content, buttons, and dismiss behavior.
+
 ```kotlin
-@Get:Rule val composeTestRule = createComposeRule()
-
-@Test fun testScreen() {
-    val mockViewModel = mockk<MyViewModel>(relaxed = true)
-    every { mockViewModel.state } returns MutableStateFlow(MyState())
-    
-    composeTestRule.setContent {
-        MyScreen(viewModel = mockViewModel)
-    }
-    
-    composeTestRule.onNodeWithText("Expected").assertExists()
-}
-
 @Test fun testDialog() {
     var dismissed = false
-    
     composeTestRule.setContent {
-        MyDialog(
-            onDismiss = { dismissed = true },
-            onConfirm = {}
-        )
+        MyDialog(onDismiss = { dismissed = true }, onConfirm = {})
     }
-    
     composeTestRule.onNodeWithText("Confirm").performClick()
-    assertEquals(true, confirmed)
+    assertTrue(dismissed)
 }
 ```
 
-### Appropriate Use of @KoverIgnore
+### @KoverIgnore
 
-Only tag classes that genuinely don't make sense to include in coverage:
-- **DI Modules**: Hilt modules (`@Module`) contain only bindings, no business logic
-- **Qualifier Annotations**: `@Qualifier` annotations
-- **Android Entry Points**: `MainActivity`, `Application` classes
-- **Pure UI Utility**: Theme composables with no logic (pure styling)
+Only use for: DI Modules, @Qualifier annotations, MainActivity/Application, pure UI theming.
 
-**DO NOT** use @KoverIgnore for:
-- ViewModels (business logic must be tested)
-- State classes (data classes with business fields)
-- UseCases (business logic)
-- Repositories (business logic)
-- Domain models (data classes)
-- Composable functions (must have unit tests regardless of coverage)
+DO NOT use for: ViewModels, State classes, UseCases, Repositories, Domain models, Composables.
 
 ## 2. Architecture: Clean Android Architecture
 
-This project follows **Clean Architecture** principles as recommended by Google:
+- **Data Layer**: Repositories, Data Sources, API/DB models
+- **Domain Layer**: Business logic, UseCases, Domain models (pure Kotlin)
+- **Presentation Layer**: ViewModels, Compose UI, State holders
 
-- **Data Layer**: Repositories, Data Sources, API/Database models.
-- **Domain Layer**: Business logic, UseCases (Interactors), Domain models. This layer should be pure Kotlin and have no dependencies on Android or other layers (except for abstraction).
-- **Presentation Layer**: ViewModels, Compose UI, State holders.
+Follow the **Dependency Rule**: dependencies point inward toward Domain layer.
 
-### Segregation and Multi-module Support:
-- Multi-module structure is encouraged for better segregation of concerns.
-- Avoid "God modules." If a feature is large enough, consider creating a dedicated feature module.
-- Follow the **Dependency Rule**: Dependencies should only point inwards toward the Domain layer.
+## 3. Code Style Guidelines
 
-## 3. Best Practices
+### Imports
+- Use explicit imports, no wildcards (`.*`)
+- Group: stdlib → Android → third-party → project
+- Sort alphabetically within groups
 
-- **Google Best Practices**: Follow the [official Android Guide to App Architecture](https://developer.android.com/topic/architecture).
-- **Compose**: Use Jetpack Compose for all UI.
-- **State Management**: Use `StateFlow` and `collectAsStateWithLifecycle` for reactive UI updates.
-- **Dependency Injection**: Use Hilt (or Koin if specified later) for DI.
-- **Naming Conventions**: Follow official Kotlin and Android naming conventions.
+### Formatting
+- Max 120 characters per line
+- 4 spaces for indentation (no tabs)
+- Blank lines between functions/class members
+- Trailing commas for multi-line constructs
 
-## 4. Submission Checklist
+### Types
+- Prefer immutable data classes
+- Use `val` by default; `var` only when needed
+- Explicit return types for public functions
+- Use nullable types (`?`) and safe calls (`?.`)
 
-Before submitting your changes, ensure:
-1.  All new and existing tests pass (`./gradlew test`).
-2.  Test coverage is maintained or improved (`./gradlew koverHtmlReport`).
-3.  No new Detekt issues are introduced (`./gradlew detekt`).
-4.  No new Android Lint issues are introduced (`./gradlew lint`).
-5.  The code follows the Clean Architecture layers correctly.
-6.  All composables have unit tests that verify their behavior.
+### Naming
+- **Classes**: PascalCase (`HostEntryRepository`)
+- **Functions/Properties**: camelCase (`getHostEntries`)
+- **Constants**: UPPER_SNAKE_CASE (`MAX_RETRIES`)
+- **Packages**: lowercase (`com.waigiesolutions.proxyhosts.data`)
+- **Test classes**: suffix `Test` (`HostEntryRepositoryTest`)
+- **Test methods**: snake_case (`test_save_host_entry_saves_to_database`)
+
+### Error Handling
+- Use `Result<T>` for operations that can fail
+- Throw only for unexpected/unrecoverable errors
+- Handle errors at presentation layer
+- Log with appropriate severity
+
+### Compose Best Practices
+- Extract UI state into ViewModel State classes
+- Use `remember`/`mutableStateOf` for local state
+- Pass StateFlow-derived state, not ViewModel
+- Use `LaunchedEffect` for side effects
+
+## 4. Best Practices
+
+- Follow [official Android Architecture](https://developer.android.com/topic/architecture)
+- Use Jetpack Compose for all UI
+- Use `StateFlow` and `collectAsStateWithLifecycle`
+- Use Hilt for DI
+
+### Version Control: Commit Often
+
+- Commit at logical checkpoints
+- Use Emoji Commitizen style: `✨` feature, `🐛` fix, `♻️` refactor, `📝` docs, `✅` tests, `🔧` build, `💄` UI
+- Write meaningful messages
+
+## 5. Submission Checklist
+
+Before submitting:
+1. All tests pass (`./gradlew test`)
+2. Coverage maintained (`./gradlew koverHtmlReport`)
+3. No Detekt issues (`./gradlew detekt`)
+4. No Android Lint issues (`./gradlew lint`)
+5. Clean Architecture layers followed
+6. All composables tested
