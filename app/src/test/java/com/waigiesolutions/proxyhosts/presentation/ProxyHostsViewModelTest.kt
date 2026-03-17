@@ -2,9 +2,11 @@ package com.waigiesolutions.proxyhosts.presentation
 
 import android.content.Intent
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import com.waigiesolutions.proxyhosts.domain.repository.HostEntryRepository
 import com.waigiesolutions.proxyhosts.domain.service.VpnManager
 import com.waigiesolutions.proxyhosts.domain.usecase.DeleteHostEntryUseCase
 import com.waigiesolutions.proxyhosts.domain.usecase.GetHostEntriesUseCase
+import com.waigiesolutions.proxyhosts.domain.usecase.ImportHostsUseCase
 import com.waigiesolutions.proxyhosts.domain.usecase.SaveHostEntryUseCase
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -33,7 +35,10 @@ class ProxyHostsViewModelTest {
     private lateinit var getHostEntriesUseCase: GetHostEntriesUseCase
     private lateinit var saveHostEntryUseCase: SaveHostEntryUseCase
     private lateinit var deleteHostEntryUseCase: DeleteHostEntryUseCase
+    private lateinit var importHostsUseCase: ImportHostsUseCase
+    private lateinit var hostEntryRepository: HostEntryRepository
     private lateinit var vpnManager: VpnManager
+    private lateinit var mockContext: android.content.Context
     private lateinit var viewModel: ProxyHostsViewModel
     
     private val vpnActiveFlow = MutableStateFlow(false)
@@ -44,7 +49,10 @@ class ProxyHostsViewModelTest {
         getHostEntriesUseCase = mockk()
         saveHostEntryUseCase = mockk()
         deleteHostEntryUseCase = mockk()
+        importHostsUseCase = mockk()
+        hostEntryRepository = mockk(relaxed = true)
         vpnManager = mockk(relaxed = true)
+        mockContext = mockk(relaxed = true)
         
         every { vpnManager.isVpnActive } returns vpnActiveFlow
         every { vpnManager.getPrepareIntent() } returns null
@@ -61,7 +69,10 @@ class ProxyHostsViewModelTest {
             getHostEntriesUseCase,
             saveHostEntryUseCase,
             deleteHostEntryUseCase,
-            vpnManager
+            importHostsUseCase,
+            hostEntryRepository,
+            vpnManager,
+            mockContext
         )
     }
 

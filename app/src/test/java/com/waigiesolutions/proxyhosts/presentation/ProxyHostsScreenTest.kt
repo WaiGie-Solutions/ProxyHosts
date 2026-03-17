@@ -273,4 +273,92 @@ class ProxyHostsScreenTest {
         composeTestRule.onNodeWithText("test.com").assertExists()
         composeTestRule.onNodeWithText("1.1.1.1").assertExists()
     }
+
+    @Test
+    fun mergeOverwriteDialogShowsCorrectContent() {
+        var mergeClicked = false
+        var overwriteClicked = false
+        var dismissed = false
+
+        composeTestRule.setContent {
+            MergeOverwriteDialog(
+                entryCount = 5,
+                onMerge = { mergeClicked = true },
+                onOverwrite = { overwriteClicked = true },
+                onDismiss = { dismissed = true }
+            )
+        }
+
+        composeTestRule.onNodeWithText("Import Hosts").assertExists()
+        composeTestRule.onNodeWithText("Found 5 host entries to import.").assertExists()
+        composeTestRule.onNodeWithText("Merge").assertExists()
+        composeTestRule.onNodeWithText("Overwrite").assertExists()
+        composeTestRule.onNodeWithText("Cancel").assertExists()
+
+        composeTestRule.onNodeWithText("Merge").performClick()
+        assertEquals(true, mergeClicked)
+    }
+
+    @Test
+    fun mergeOverwriteDialogOverwriteButtonWorks() {
+        var overwriteClicked = false
+
+        composeTestRule.setContent {
+            MergeOverwriteDialog(
+                entryCount = 3,
+                onMerge = {},
+                onOverwrite = { overwriteClicked = true },
+                onDismiss = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("Overwrite").performClick()
+        assertEquals(true, overwriteClicked)
+    }
+
+    @Test
+    fun mergeOverwriteDialogCancelButtonWorks() {
+        var dismissed = false
+
+        composeTestRule.setContent {
+            MergeOverwriteDialog(
+                entryCount = 3,
+                onMerge = {},
+                onOverwrite = {},
+                onDismiss = { dismissed = true }
+            )
+        }
+
+        composeTestRule.onNodeWithText("Cancel").performClick()
+        assertEquals(true, dismissed)
+    }
+
+    @Test
+    fun errorDialogShowsMessage() {
+        composeTestRule.setContent {
+            ErrorDialog(
+                message = "Test error message",
+                onDismiss = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("Error").assertExists()
+        composeTestRule.onNodeWithText("Test error message").assertExists()
+        composeTestRule.onNodeWithText("OK").assertExists()
+    }
+
+    @Test
+    fun errorDialogDismissButtonWorks() {
+        var dismissed = false
+
+        composeTestRule.setContent {
+            ErrorDialog(
+                message = "Error",
+                onDismiss = { dismissed = true }
+            )
+        }
+
+        composeTestRule.onNodeWithText("OK").performClick()
+        assertEquals(true, dismissed)
+    }
 }

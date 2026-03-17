@@ -1,5 +1,6 @@
 package com.waigiesolutions.proxyhosts.presentation
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -15,16 +16,18 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -38,10 +41,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import java.io.BufferedReader
+import java.io.InputStreamReader
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,22 +55,84 @@ fun ProxyHostsScreen(
     viewModel: ProxyHostsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    var showImportExportMenu by remember { mutableStateOf(false) }
 
-    val launcher = rememberLauncherForActivityResult(
+    val vpnPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
         viewModel.onPermissionResult(result.resultCode)
     }
 
+    val filePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        uri?.let {
+            try {
+                val inputStream = context.contentResolver.openInputStream(it)
+                val content = inputStream?.bufferedReader()?.use { reader ->
+                    reader.readText()
+                } ?: ""
+                viewModel.processImportFile(content)
+            } catch (e: Exception) {
+                viewModel.processImportFile("")
+            }
+        }
+    }
+
+    val shareLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        viewModel.onShareHandled()
+    }
+
     LaunchedEffect(state.permissionIntent) {
         state.permissionIntent?.let {
-            launcher.launch(it)
+            vpnPermissionLauncher.launch(it)
+        }
+    }
+
+    LaunchedEffect(state.shareIntent) {
+        state.shareIntent?.let {
+            shareLauncher.launch(it)
         }
     }
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text("ProxyHosts") })
+            TopAppBar(
+                title = { Text("ProxyHosts") },
+                actions = {
+                    IconButton(onClick = { showImportExportMenu = true }) {
+                        Icon(Icons.Default.FileUpload, contentDescription = "Import/Export")
+                    }
+                    DropdownMenu(
+                        expanded = showImportExportMenu,
+                        onDismissRequest = { showImportExportMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Import Hosts") },
+                            leadingIcon = {
+                                Icon(Icons.Default.FileDownload, contentDescription = null)
+                            },
+                            onClick = {
+                                showImportExportMenu = false
+                                filePickerLauncher.launch(arrayOf("text/*", "*/*"))
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Export Hosts") },
+                            leadingIcon = {
+                                Icon(Icons.Default.FileUpload, contentDescription = null)
+                            },
+                            onClick = {
+                                showImportExportMenu = false
+                                viewModel.exportHosts()
+                            }
+                        )
+                    }
+                }
+            )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { viewModel.showAddDialog() }) {
@@ -77,6 +145,22 @@ fun ProxyHostsScreen(
                 entry = state.editingEntry,
                 onDismiss = { viewModel.dismissDialog() },
                 onSave = { entry -> viewModel.saveHostEntry(entry) }
+            )
+        }
+
+        if (state.showMergeOverwriteDialog) {
+            MergeOverwriteDialog(
+                entryCount = state.pendingImportEntries.size,
+                onMerge = { viewModel.onMergeOverwriteDecision(merge = true) },
+                onOverwrite = { viewModel.onMergeOverwriteDecision(merge = false) },
+                onDismiss = { viewModel.dismissMergeOverwriteDialog() }
+            )
+        }
+
+        state.errorMessage?.let { errorMessage ->
+            ErrorDialog(
+                message = errorMessage,
+                onDismiss = { viewModel.dismissError() }
             )
         }
 
@@ -116,6 +200,57 @@ fun ProxyHostsScreen(
             }
         }
     }
+}
+
+@Composable
+fun MergeOverwriteDialog(
+    entryCount: Int,
+    onMerge: () -> Unit,
+    onOverwrite: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Import Hosts") },
+        text = {
+            Column {
+                Text("Found $entryCount host entries to import.")
+                Spacer(modifier = Modifier.height(8.dp))
+                Text("Your current configuration is not empty. How would you like to proceed?")
+            }
+        },
+        confirmButton = {
+            Row {
+                TextButton(onClick = onDismiss) {
+                    Text("Cancel")
+                }
+                TextButton(onClick = onMerge) {
+                    Text("Merge")
+                }
+                TextButton(onClick = onOverwrite) {
+                    Text("Overwrite")
+                }
+            }
+        },
+        dismissButton = {}
+    )
+}
+
+@Composable
+fun ErrorDialog(
+    message: String,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Error") },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text("OK")
+            }
+        }
+    )
 }
 
 @Composable

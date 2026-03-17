@@ -39,6 +39,7 @@ Every `@Composable` function should have unit tests that verify its behavior, in
 - Screen composables
 - Component composables (cards, dialogs, list items)
 - Even small reusable UI components
+- **Dialog composables** - Must test dialog content, button actions, and dismiss behavior
 
 Example:
 ```kotlin
@@ -53,6 +54,20 @@ Example:
     }
     
     composeTestRule.onNodeWithText("Expected").assertExists()
+}
+
+@Test fun testDialog() {
+    var dismissed = false
+    
+    composeTestRule.setContent {
+        MyDialog(
+            onDismiss = { dismissed = true },
+            onConfirm = {}
+        )
+    }
+    
+    composeTestRule.onNodeWithText("Confirm").performClick()
+    assertEquals(true, confirmed)
 }
 ```
 

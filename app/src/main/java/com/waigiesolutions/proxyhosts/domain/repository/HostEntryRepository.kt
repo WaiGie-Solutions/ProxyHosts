@@ -7,5 +7,6 @@ interface HostEntryRepository {
     fun getAllHostEntries(): Flow<List<HostEntry>>
     suspend fun saveHostEntry(entry: HostEntry)
     suspend fun deleteHostEntry(entry: HostEntry)
+    suspend fun deleteAllHostEntries()
     suspend fun getIpForHost(host: String): String?
 }
