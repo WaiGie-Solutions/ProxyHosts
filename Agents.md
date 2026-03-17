@@ -16,29 +16,47 @@ All development in this project MUST follow a strict TDD cycle:
 - **Detekt**: Run static analysis to ensure code quality and adherence to Kotlin style guides before completing a task. **The use of `@Suppress` tags to bypass static analysis rules is strictly prohibited.** All issues must be addressed by refactoring or adjusting project-wide configuration if truly necessary.
 - **Android Lint**: Run `./gradlew lint` to check for Android-specific issues. All linting issues (including warnings) must be resolved before completing a task.
 
-### Testing Compose UI (No Device Required)
+### Testing Overview: test vs androidTest Folders
 
-This project uses **Robolectric** to run Compose UI tests on the JVM without requiring an emulator or physical device:
+This project uses **Robolectric** to run tests on the JVM without requiring an emulator or physical device.
 
-- Compose UI tests go in `src/test/java/` (unit test folder), NOT `src/androidTest/`
-- Use `createComposeRule()` from `androidx.compose.ui.test.junit4`
-- Mock ViewModels using MockK and pass them directly to Composables
-- **All composables must have tests** - Every @Composable function should have unit tests that verify its behavior, interactions, and UI elements.
-- Example:
-  ```kotlin
-  @get:Rule val composeTestRule = createComposeRule()
-  
-  @Test fun testScreen() {
-      val mockViewModel = mockk<MyViewModel>(relaxed = true)
-      every { mockViewModel.state } returns MutableStateFlow(MyState())
-      
-      composeTestRule.setContent {
-          MyScreen(viewModel = mockViewModel)
-      }
-      
-      composeTestRule.onNodeWithText("Expected").assertExists()
-  }
-  ```
+**Use `src/test/java/` (unit test folder) for:**
+- Compose UI tests (use `createComposeRule()` from `androidx.compose.ui.test.junit4`)
+- ViewModel tests
+- UseCase tests
+- Repository tests
+- DAO/Database tests (Room with in-memory database)
+- Any test that doesn't require actual Android hardware
+
+**Avoid `src/androidTest/`** - This project does not use instrumented tests. All tests run on JVM via Robolectric, which is faster and doesn't require device/emulator setup.
+
+**Why Robolectric?**
+- Tests run on JVM (fast, no emulator needed)
+- Easier CI/CD integration
+- Same Android framework coverage as instrumented tests
+
+### All Composable Functions Must Be Tested
+
+Every `@Composable` function should have unit tests that verify its behavior, interactions, and UI elements. This includes:
+- Screen composables
+- Component composables (cards, dialogs, list items)
+- Even small reusable UI components
+
+Example:
+```kotlin
+@Get:Rule val composeTestRule = createComposeRule()
+
+@Test fun testScreen() {
+    val mockViewModel = mockk<MyViewModel>(relaxed = true)
+    every { mockViewModel.state } returns MutableStateFlow(MyState())
+    
+    composeTestRule.setContent {
+        MyScreen(viewModel = mockViewModel)
+    }
+    
+    composeTestRule.onNodeWithText("Expected").assertExists()
+}
+```
 
 ### Appropriate Use of @KoverIgnore
 
