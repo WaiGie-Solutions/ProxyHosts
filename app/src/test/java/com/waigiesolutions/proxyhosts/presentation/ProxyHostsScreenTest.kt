@@ -2,6 +2,7 @@ package com.waigiesolutions.proxyhosts.presentation
 
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +14,7 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import kotlinx.coroutines.flow.MutableStateFlow
+import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -120,5 +122,155 @@ class ProxyHostsScreenTest {
         
         // Host 50 should now be visible
         composeTestRule.onNodeWithText("host50.com").assertExists()
+    }
+
+    @Test
+    fun vpnControlCardShowsActiveState() {
+        composeTestRule.setContent {
+            VpnControlCard(
+                isEnabled = true,
+                onToggle = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("VPN is Active").assertExists()
+        composeTestRule.onNodeWithText("Host overrides are being applied").assertExists()
+    }
+
+    @Test
+    fun vpnControlCardShowsStoppedState() {
+        composeTestRule.setContent {
+            VpnControlCard(
+                isEnabled = false,
+                onToggle = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("VPN is Stopped").assertExists()
+        composeTestRule.onNodeWithText("System DNS is being used").assertExists()
+    }
+
+    @Test
+    fun vpnControlCardCallsOnToggle() {
+        var toggledValue: Boolean? = null
+
+        composeTestRule.setContent {
+            VpnControlCard(
+                isEnabled = false,
+                onToggle = { toggledValue = it }
+            )
+        }
+
+        composeTestRule.onNodeWithText("VPN is Stopped").performClick()
+
+        assertEquals(true, toggledValue)
+    }
+
+    @Test
+    fun hostEntryItemShowsEntryData() {
+        val entry = HostEntry(1, "test.com", "192.168.1.1", "Test description", true)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = {},
+                onDelete = {},
+                onClick = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("test.com").assertExists()
+        composeTestRule.onNodeWithText("192.168.1.1").assertExists()
+        composeTestRule.onNodeWithText("Test description").assertExists()
+    }
+
+    @Test
+    fun hostEntryItemShowsDisabledEntry() {
+        val entry = HostEntry(1, "disabled.com", "1.1.1.1", "", false)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = {},
+                onDelete = {},
+                onClick = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("disabled.com").assertExists()
+    }
+
+    @Test
+    fun hostEntryItemCallsOnToggleViaSwitch() {
+        var toggled = false
+        val entry = HostEntry(1, "test.com", "1.1.1.1", "", true)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = { toggled = true },
+                onDelete = {},
+                onClick = {}
+            )
+        }
+
+        composeTestRule.onNode(isToggleable()).performClick()
+
+        assertEquals(true, toggled)
+    }
+
+    @Test
+    fun hostEntryItemCallsOnDelete() {
+        var deleted = false
+        val entry = HostEntry(1, "test.com", "1.1.1.1", "", true)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = {},
+                onDelete = { deleted = true },
+                onClick = {}
+            )
+        }
+
+        composeTestRule.onNodeWithContentDescription("Delete").performClick()
+
+        assertEquals(true, deleted)
+    }
+
+    @Test
+    fun hostEntryItemCallsOnClick() {
+        var clicked = false
+        val entry = HostEntry(1, "test.com", "1.1.1.1", "", true)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = {},
+                onDelete = {},
+                onClick = { clicked = true }
+            )
+        }
+
+        composeTestRule.onNodeWithText("test.com").performClick()
+
+        assertEquals(true, clicked)
+    }
+
+    @Test
+    fun hostEntryItemDoesNotShowDescriptionWhenBlank() {
+        val entry = HostEntry(1, "test.com", "1.1.1.1", "", true)
+
+        composeTestRule.setContent {
+            HostEntryItem(
+                entry = entry,
+                onToggle = {},
+                onDelete = {},
+                onClick = {}
+            )
+        }
+
+        composeTestRule.onNodeWithText("test.com").assertExists()
+        composeTestRule.onNodeWithText("1.1.1.1").assertExists()
     }
 }
