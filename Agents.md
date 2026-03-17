@@ -18,22 +18,20 @@ All development in this project MUST follow a strict TDD cycle:
 
 ### Testing Overview: test vs androidTest Folders
 
-This project uses **Robolectric** to run tests on the JVM without requiring an emulator or physical device.
+This project uses **Robolectric** for tests that need Android framework, and plain **JUnit** for pure Kotlin/business logic tests.
 
-**Use `src/test/java/` (unit test folder) for:**
-- Compose UI tests (use `createComposeRule()` from `androidx.compose.ui.test.junit4`)
-- ViewModel tests
-- UseCase tests
-- Repository tests
-- DAO/Database tests (Room with in-memory database)
-- Any test that doesn't require actual Android hardware
+**Use plain JUnit for (no Robolectric needed):**
+- Domain layer tests (UseCases, models)
+- Repository tests (mock dependencies)
+- Tests that mock Android classes using MockK
+- Pure Kotlin logic
 
-**Avoid `src/androidTest/`** - This project does not use instrumented tests. All tests run on JVM via Robolectric, which is faster and doesn't require device/emulator setup.
+**Use Robolectric for:**
+- Compose UI tests (requires `createComposeRule()`)
+- Tests that directly use Android framework classes (Activity, Service, etc.)
+- Tests that cannot mock Android dependencies
 
-**Why Robolectric?**
-- Tests run on JVM (fast, no emulator needed)
-- Easier CI/CD integration
-- Same Android framework coverage as instrumented tests
+**All tests go in `src/test/java/`** - Avoid `src/androidTest/` as this project doesn't use instrumented tests.
 
 ### All Composable Functions Must Be Tested
 
