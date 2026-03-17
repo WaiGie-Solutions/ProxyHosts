@@ -23,6 +23,7 @@ This project uses **Robolectric** to run Compose UI tests on the JVM without req
 - Compose UI tests go in `src/test/java/` (unit test folder), NOT `src/androidTest/`
 - Use `createComposeRule()` from `androidx.compose.ui.test.junit4`
 - Mock ViewModels using MockK and pass them directly to Composables
+- **All composables must have tests** - Every @Composable function should have unit tests that verify its behavior, interactions, and UI elements.
 - Example:
   ```kotlin
   @get:Rule val composeTestRule = createComposeRule()
@@ -45,7 +46,7 @@ Only tag classes that genuinely don't make sense to include in coverage:
 - **DI Modules**: Hilt modules (`@Module`) contain only bindings, no business logic
 - **Qualifier Annotations**: `@Qualifier` annotations
 - **Android Entry Points**: `MainActivity`, `Application` classes
-- **Pure UI Utility**: Theme composables (if truly just styling)
+- **Pure UI Utility**: Theme composables with no logic (pure styling)
 
 **DO NOT** use @KoverIgnore for:
 - ViewModels (business logic must be tested)
@@ -53,6 +54,7 @@ Only tag classes that genuinely don't make sense to include in coverage:
 - UseCases (business logic)
 - Repositories (business logic)
 - Domain models (data classes)
+- Composable functions (must have unit tests regardless of coverage)
 
 ## 2. Architecture: Clean Android Architecture
 
@@ -83,3 +85,4 @@ Before submitting your changes, ensure:
 3.  No new Detekt issues are introduced (`./gradlew detekt`).
 4.  No new Android Lint issues are introduced (`./gradlew lint`).
 5.  The code follows the Clean Architecture layers correctly.
+6.  All composables have unit tests that verify their behavior.
