@@ -103,6 +103,9 @@ fun ProxyHostsScreen(
             TopAppBar(
                 title = { Text("ProxyHosts") },
                 actions = {
+                    IconButton(onClick = { viewModel.showAddDialog() }) {
+                        Icon(Icons.Default.Add, contentDescription = "Add Host Entry")
+                    }
                     IconButton(onClick = { showImportExportMenu = true }) {
                         Icon(Icons.Default.FileUpload, contentDescription = "Import/Export")
                     }
