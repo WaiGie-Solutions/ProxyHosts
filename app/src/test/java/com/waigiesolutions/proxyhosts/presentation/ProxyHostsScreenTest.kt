@@ -70,7 +70,7 @@ class ProxyHostsScreenTest {
             ProxyHostsScreen(viewModel = viewModel)
         }
 
-        composeTestRule.onNodeWithContentDescription("Add Host Entry").performClick()
+        composeTestRule.onNodeWithText("Add Host Entry").performClick()
         
         verify { viewModel.showAddDialog() }
     }

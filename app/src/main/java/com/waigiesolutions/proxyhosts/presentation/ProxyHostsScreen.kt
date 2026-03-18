@@ -19,12 +19,12 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -133,11 +133,6 @@ fun ProxyHostsScreen(
                     }
                 }
             )
-        },
-        floatingActionButton = {
-            FloatingActionButton(onClick = { viewModel.showAddDialog() }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Host Entry")
-            }
         }
     ) { padding ->
         if (state.showDialog) {
@@ -164,39 +159,53 @@ fun ProxyHostsScreen(
             )
         }
 
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            item {
-                VpnControlCard(
-                    isEnabled = state.isVpnEnabled,
-                    onToggle = { viewModel.toggleVpn(it) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
-                )
-            }
+            VpnControlCard(
+                isEnabled = state.isVpnEnabled,
+                onToggle = { viewModel.toggleVpn(it) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(8.dp)
+            )
 
-            item {
-                Text(
-                    text = "Host Entries",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(16.dp)
-                )
-            }
+            LazyColumn(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                item {
+                    Text(
+                        text = "Host Entries",
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.padding(16.dp)
+                    )
+                }
 
-            items(state.entries, key = { it.id }) { entry ->
-                HostEntryItem(
-                    entry = entry,
-                    onToggle = { viewModel.toggleHostEntry(entry) },
-                    onDelete = { viewModel.deleteHostEntry(entry) },
-                    onClick = { viewModel.showEditDialog(entry) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                )
+                items(state.entries, key = { it.id }) { entry ->
+                    HostEntryItem(
+                        entry = entry,
+                        onToggle = { viewModel.toggleHostEntry(entry) },
+                        onDelete = { viewModel.deleteHostEntry(entry) },
+                        onClick = { viewModel.showEditDialog(entry) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
+
+                item {
+                    Button(
+                        onClick = { viewModel.showAddDialog() },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+                        Icon(Icons.Default.Add, contentDescription = null)
+                        Text("Add Host Entry")
+                    }
+                }
             }
         }
     }
