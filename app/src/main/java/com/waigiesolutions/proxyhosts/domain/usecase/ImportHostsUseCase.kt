@@ -1,6 +1,7 @@
 package com.waigiesolutions.proxyhosts.domain.usecase
 
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import com.waigiesolutions.proxyhosts.domain.model.ValidationUtils
 import java.net.InetAddress
 import javax.inject.Inject
 
@@ -32,11 +33,15 @@ class ImportHostsUseCase @Inject constructor() {
             }
 
             val ip = parts[0]
-            if (!isValidIp(ip)) {
+            if (!ValidationUtils.isValidIp(ip)) {
                 continue
             }
 
             val host = parts[1]
+            if (!ValidationUtils.isValidHostname(host)) {
+                continue
+            }
+
             val aliases = if (parts.size > 2) parts.drop(2).joinToString(", ") else ""
 
             entries.add(
@@ -54,13 +59,5 @@ class ImportHostsUseCase @Inject constructor() {
         }
 
         return ImportResult.Success(entries)
-    }
-
-    private fun isValidIp(ip: String): Boolean {
-        return try {
-            InetAddress.getByName(ip) != null
-        } catch (e: Exception) {
-            false
-        }
     }
 }

@@ -137,4 +137,48 @@ class ImportHostsUseCaseTest {
         assertEquals(1, entries.size)
         assertEquals("::1", entries[0].ip)
     }
+
+    @Test
+    fun `should skip entries with invalid hostname`() {
+        val content = """
+            127.0.0.1 localhost
+            192.168.1.1 -invalid-hostname
+            10.0.0.1 valid.example.com
+        """.trimIndent()
+
+        val result = importHostsUseCase(content)
+
+        assertTrue(result is ImportHostsUseCase.ImportResult.Success)
+        val entries = (result as ImportHostsUseCase.ImportResult.Success).entries
+        assertEquals(2, entries.size)
+        assertEquals("localhost", entries[0].host)
+        assertEquals("valid.example.com", entries[1].host)
+    }
+
+    @Test
+    fun `should skip entries with both invalid IP and hostname`() {
+        val content = """
+            invalid_ip -invalid-hostname
+            192.168.1.1 valid.example.com
+        """.trimIndent()
+
+        val result = importHostsUseCase(content)
+
+        assertTrue(result is ImportHostsUseCase.ImportResult.Success)
+        val entries = (result as ImportHostsUseCase.ImportResult.Success).entries
+        assertEquals(1, entries.size)
+    }
+
+    @Test
+    fun `should return error when all entries have invalid hostnames`() {
+        val content = """
+            127.0.0.1 -invalid1
+            192.168.1.1 -invalid2
+        """.trimIndent()
+
+        val result = importHostsUseCase(content)
+
+        assertTrue(result is ImportHostsUseCase.ImportResult.Error)
+        assertEquals("No valid host entries found in file", (result as ImportHostsUseCase.ImportResult.Error).message)
+    }
 }

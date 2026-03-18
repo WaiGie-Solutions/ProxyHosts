@@ -16,6 +16,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.waigiesolutions.proxyhosts.domain.model.HostEntry
+import com.waigiesolutions.proxyhosts.domain.model.ValidationResult
+import com.waigiesolutions.proxyhosts.domain.model.ValidationUtils
 import java.util.Locale
 
 @Composable
@@ -27,6 +29,25 @@ fun AddEditHostDialog(
     var host by remember { mutableStateOf(entry?.host ?: "") }
     var ip by remember { mutableStateOf(entry?.ip ?: "") }
     var description by remember { mutableStateOf(entry?.description ?: "") }
+    var hostError by remember { mutableStateOf<String?>(null) }
+    var ipError by remember { mutableStateOf<String?>(null) }
+
+    val validateAndSave: () -> Unit = {
+        val hostResult = ValidationUtils.validateHostname(host)
+        val ipResult = ValidationUtils.validateIp(ip)
+
+        hostError = (hostResult as? ValidationResult.Error)?.message
+        ipError = (ipResult as? ValidationResult.Error)?.message
+
+        if (hostError == null && ipError == null) {
+            onSave(HostEntry(
+                id = entry?.id ?: 0,
+                host = host.trim().lowercase(Locale.ROOT),
+                ip = ip.trim(),
+                description = description.trim()
+            ))
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -35,16 +56,27 @@ fun AddEditHostDialog(
             Column {
                 OutlinedTextField(
                     value = host,
-                    onValueChange = { host = it },
+                    onValueChange = {
+                        host = it
+                        hostError = null
+                    },
                     label = { Text("Hostname") },
-                    singleLine = true
+                    singleLine = true,
+                    isError = hostError != null,
+                    supportingText = hostError?.let { { Text(it) } },
+                    modifier = Modifier
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = ip,
-                    onValueChange = { ip = it },
+                    onValueChange = {
+                        ip = it
+                        ipError = null
+                    },
                     label = { Text("IP Address") },
-                    singleLine = true
+                    singleLine = true,
+                    isError = ipError != null,
+                    supportingText = ipError?.let { { Text(it) } }
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -55,16 +87,7 @@ fun AddEditHostDialog(
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    onSave(HostEntry(
-                        id = entry?.id ?: 0,
-                        host = host.trim().lowercase(Locale.ROOT),
-                        ip = ip.trim(),
-                        description = description.trim()
-                    ))
-                }
-            ) {
+            Button(onClick = validateAndSave) {
                 Text("Save")
             }
         },
