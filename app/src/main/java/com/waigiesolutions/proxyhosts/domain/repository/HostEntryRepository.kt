@@ -8,4 +8,5 @@ interface HostEntryRepository {
     suspend fun saveHostEntry(entry: HostEntry)
     suspend fun deleteHostEntry(entry: HostEntry)
     suspend fun getIpForHost(host: String): String?
+    suspend fun deleteAllHostEntries()
 }

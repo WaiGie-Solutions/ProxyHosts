@@ -31,4 +31,8 @@ class HostEntryRepositoryImpl @Inject constructor(
         val entity = hostEntryDao.getHostEntryByHost(host)
         return if (entity?.enabled == true) entity.ip else null
     }
+
+    override suspend fun deleteAllHostEntries() {
+        hostEntryDao.deleteAllHostEntries()
+    }
 }

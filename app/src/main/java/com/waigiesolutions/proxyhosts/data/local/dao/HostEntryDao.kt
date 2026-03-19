@@ -21,4 +21,7 @@ interface HostEntryDao {
 
     @Query("SELECT * FROM host_entries WHERE host = :host LIMIT 1")
     suspend fun getHostEntryByHost(host: String): HostEntryEntity?
+
+    @Query("DELETE FROM host_entries")
+    suspend fun deleteAllHostEntries()
 }
