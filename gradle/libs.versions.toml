@@ -1,18 +1,16 @@
 [versions]
 agp = "9.1.0"
-core = "1.7.0"
-coreKtx = "1.18.0"
+coreKtx = "1.17.0"
 junit = "4.13.2"
 junitVersion = "1.3.0"
 espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.10.0"
-activityCompose = "1.13.0"
-kotlin = "2.3.20"
-composeBom = "2026.03.00"
+activityCompose = "1.12.4"
+kotlin = "2.3.10"
+composeBom = "2026.02.01"
 kover = "0.9.7"
 detekt = "1.23.8"
 hilt = "2.59.2"
-mockkAndroid = "1.14.9"
 room = "2.8.4"
 ksp = "2.3.6"
 hiltNavigationCompose = "1.3.0"
@@ -20,12 +18,9 @@ navigationCompose = "2.9.7"
 minidns = "1.1.1"
 mockk = "1.14.9"
 coroutines = "1.10.2"
-uiTestJunit4 = "1.10.5"
 
 [libraries]
-androidx-core = { module = "androidx.test:core", version.ref = "core" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
-androidx-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "uiTestJunit4" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -45,12 +40,11 @@ androidx-compose-material-icons-extended = { group = "androidx.compose.material"
 hilt-android = { group = "com.google.dagger", name = "hilt-android", version.ref = "hilt" }
 hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", version.ref = "hilt" }
 hilt-navigation-compose = { group = "androidx.hilt", name = "hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
-mockk-android = { module = "io.mockk:mockk-android", version.ref = "mockkAndroid" }
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
 mockk = { group = "io.mockk", name = "mockk", version.ref = "mockk" }
-robolectric = { group = "org.robolectric", name = "robolectric", version = "4.16.1" }
+robolectric = { group = "org.robolectric", name = "robolectric", version = "4.14.1" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
 
 [plugins]

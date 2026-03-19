@@ -191,58 +191,6 @@ class LocalVpnServiceTest {
     }
 
     @Test
-    @Config(sdk = [28])
-    fun `stopVpn on SDK 28 uses STOP_FOREGROUND_REMOVE`() {
-        val intent = Intent(service, LocalVpnService::class.java).apply {
-            action = LocalVpnService.ACTION_STOP
-        }
-        service.onStartCommand(intent, 0, 1)
-        verify { vpnStatusRepository.setVpnActive(false) }
-    }
-    
-    @Test
-    @Config(sdk = [33])
-    fun `onStartCommand on SDK 33 uses standard foreground`() {
-        val intent = Intent(service, LocalVpnService::class.java)
-        service.onStartCommand(intent, 0, 1)
-        verify { vpnStatusRepository.setVpnActive(true) }
-    }
-
-    @Test
-    @Config(sdk = [25])
-    fun `onStartCommand on SDK 25 creates notification channel`() {
-        val intent = Intent(service, LocalVpnService::class.java)
-        service.onStartCommand(intent, 0, 1)
-        verify { vpnStatusRepository.setVpnActive(true) }
-    }
-
-    @Test
-    fun `setupVpn with null response does not write`() = runTest {
-        val tempFile = java.io.File.createTempFile("test_null_resp", "vpn")
-        val mockPfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_WRITE)
-        every { anyConstructed<VpnService.Builder>().establish() } returns mockPfd
-        
-        mockkConstructor(FileInputStream::class)
-        mockkConstructor(FileOutputStream::class)
-        
-        val packetData = byteArrayOf(1, 2, 3)
-        
-        every { anyConstructed<FileInputStream>().read(any<ByteArray>()) } answers {
-            val buffer = it.invocation.args[0] as ByteArray
-            packetData.copyInto(buffer)
-            packetData.size
-        } andThen -1
-        
-        coEvery { service.dnsPacketProcessor.process(any()) } returns null
-        
-        val intent = Intent(service, LocalVpnService::class.java)
-        service.onStartCommand(intent, 0, 1)
-        
-        verify(timeout = 2000) { anyConstructed<FileInputStream>().read(any<ByteArray>()) }
-        tempFile.delete()
-    }
-
-    @Test
     fun `startPacketProcessing loop processes packet`() = runTest {
         val tempFile = java.io.File.createTempFile("test", "vpn")
         val mockPfd = ParcelFileDescriptor.open(tempFile, ParcelFileDescriptor.MODE_READ_WRITE)

@@ -64,20 +64,8 @@ kover {
                         "*ComposableSingletons*",
                         "*_Application*",
                         "*_Hilt_*",
-                        "*_Provide*",
-                        "*Companion*",
                         "dagger.hilt.internal.*",
-                        "hilt_aggregated_deps.*",
-                        "*\$*inlined*",
-                        "*\$lambda*",
-                        "*MainActivity*",
-                        "*\$ProxyHostsScreen*",
-                        "*\$AddEditHostDialog*",
-                        "*\$VpnControlCard*",
-                        "*\$HostEntryItem*",
-                        "*LocalVpnService*",
-                        "*ProxyHostsScreenKt*",
-                        "*AddEditHostDialogKt*"
+                        "hilt_aggregated_deps.*"
                     )
                 }
             }
@@ -85,10 +73,37 @@ kover {
         verify {
             rule {
                 bound {
-                    minValue = 90
+                    minValue = 100
                 }
             }
         }
+    }
+}
+
+fun getSigningProperty(name: String): String? {
+    return project.properties[name]?.toString() ?: System.getenv(name)
+}
+
+val keystorePath = getSigningProperty("KEYSTORE_PATH")
+val keystorePassword = getSigningProperty("KEYSTORE_PASSWORD")
+val keystoreAlias = getSigningProperty("KEYSTORE_ALIAS")
+val keystoreKeyPassword = getSigningProperty("KEYSTORE_KEY_PASSWORD")
+
+if (keystorePath != null && keystorePassword != null && keystoreAlias != null) {
+    val keystoreFile = file(keystorePath)
+    if (keystoreFile.exists()) {
+        android.signingConfigs.create("release") {
+            storeFile = keystoreFile
+            storePassword = keystorePassword
+            keyAlias = keystoreAlias
+            keyPassword = keystoreKeyPassword ?: keystorePassword
+        }
+    }
+}
+
+if (keystorePath != null && keystorePassword != null && keystoreAlias != null) {
+    android.buildTypes.getByName("release") {
+        signingConfig = android.signingConfigs.getByName("release")
     }
 }
 
@@ -120,9 +135,9 @@ dependencies {
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.junit)
-    testImplementation(libs.androidx.core)
-    testImplementation(libs.androidx.ui.test.junit4)
-    androidTestImplementation(libs.mockk.android)
+    testImplementation("androidx.test:core:1.6.1")
+    testImplementation("androidx.compose.ui:ui-test-junit4:1.7.8")
+    androidTestImplementation("io.mockk:mockk-android:1.14.9")
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
