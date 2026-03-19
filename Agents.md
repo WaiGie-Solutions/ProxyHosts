@@ -130,3 +130,22 @@ Before submitting:
 4. No Android Lint issues (`./gradlew lint`)
 5. Clean Architecture layers followed
 6. All composables tested
+
+## 6. No Deprecated APIs
+
+Never use deprecated APIs. Always use the current non-deprecated alternatives.
+
+### Hilt ViewModel
+
+Use `androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel` (not `androidx.hilt.navigation.compose.hiltViewModel`).
+
+```kotlin
+// Correct
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+
+@Composable
+fun Screen(viewModel: MyViewModel = hiltViewModel()) { }
+
+// Incorrect - deprecated
+import androidx.hilt.navigation.compose.hiltViewModel
+```

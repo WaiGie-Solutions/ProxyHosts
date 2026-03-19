@@ -12,3 +12,12 @@ detekt {
     config.setFrom(files("$projectDir/config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
 }
+
+tasks.withType<io.gitlab.arturbosch.detekt.Detekt>().configureEach {
+    reports {
+        html {
+            required.set(true)
+            outputLocation.set(file("$projectDir/build/reports/detekt.html"))
+        }
+    }
+}
