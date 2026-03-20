@@ -32,7 +32,7 @@ class ProxyHostsViewModel @Inject constructor(
     private val importHostsUseCase: ImportHostsUseCase,
     private val hostEntryRepository: HostEntryRepository,
     private val vpnManager: VpnManager,
-    @ApplicationContext private val context: Context
+    @param:ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProxyHostsState())

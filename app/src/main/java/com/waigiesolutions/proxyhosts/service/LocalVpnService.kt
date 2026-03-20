@@ -14,6 +14,8 @@ import android.util.Log
 import com.waigiesolutions.proxyhosts.domain.dns.DnsResolver
 import com.waigiesolutions.proxyhosts.domain.service.VpnStatusRepository
 import com.waigiesolutions.proxyhosts.service.packet.DnsPacketProcessor
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -82,13 +84,7 @@ class LocalVpnService : VpnService() {
     private fun stopVpn() {
         Log.d("LocalVpnService", "Stopping VPN")
         cleanup()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            stopForeground(STOP_FOREGROUND_REMOVE)
-        } else {
-            stopForeground(true)
-        }
+        ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
 
@@ -120,15 +116,11 @@ class LocalVpnService : VpnService() {
     }
 
     private fun createNotification(): Notification {
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CHANNEL_ID)
-        } else {
-            Notification.Builder(this)
-        }
-        return builder
+        return NotificationCompat.Builder(this, CHANNEL_ID)
             .setContentTitle("ProxyHosts VPN")
             .setContentText("VPN service is active")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
             .build()
     }
 
