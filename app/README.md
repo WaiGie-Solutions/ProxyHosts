@@ -138,7 +138,7 @@ The app uses Hilt for dependency injection with the following modules:
 
 ### Coverage Requirements
 
-- **Minimum**: 90% overall coverage (enforced by Kover)
+- **Enforced Minimum**: 100% overall coverage (enforced by Kover)
 - **Target**: 100% on business logic (ViewModels, UseCases, Repositories)
 
 ### Running Tests
@@ -188,17 +188,17 @@ Static analysis configuration in `config/detekt/detekt.yml`
 
 | Library | Version | Purpose |
 |---------|---------|---------|
-| Jetpack Compose BOM | 1.7.x | UI Framework |
-| Hilt | 2.51.x | Dependency Injection |
-| Room | 2.6.x | Local Database |
-| Kotlin Coroutines | 1.8.x | Async Operations |
-| MiniDNS | 0.9.x | DNS Packet Parsing |
-| Kover | 0.8.x | Code Coverage |
-| Detekt | 1.23.x | Static Analysis |
+| Jetpack Compose BOM | 2026.03.01 | UI Framework |
+| Hilt | 2.59.2 | Dependency Injection |
+| Room | 2.8.4 | Local Database |
+| Kotlin Coroutines | 1.10.2 | Async Operations |
+| MiniDNS | 1.1.1 | DNS Packet Parsing |
+| Kover | 0.9.8 | Code Coverage |
+| Detekt | 1.23.8 | Static Analysis |
 
 ## Version Compatibility
 
-- **AGP**: 8.5.x
-- **Gradle**: 8.7+
-- **Kotlin**: 1.9.x
-- **Compose Compiler**: 1.5.x
+- **AGP**: 9.1.0
+- **Gradle**: 9.5.0-milestone-7
+- **Kotlin**: 2.3.20
+- **Compose Compiler**: Kotlin Compose Compiler plugin (bundled with Kotlin)

@@ -30,9 +30,9 @@ The app features two main screens:
 
 ### Prerequisites
 
-- Android Studio Arctic Fox or later
+- Android Studio Ladybug or later
 - Android SDK 36
-- Gradle 8.x
+- Gradle 9.5.x
 - JDK 11+
 
 ### Building the Project
@@ -95,15 +95,16 @@ app/
 
 ### Technology Stack
 
-- **Language**: Kotlin 1.9.x
-- **UI**: Jetpack Compose with Material 3
+- **Language**: Kotlin 2.3.20
+- **UI**: Jetpack Compose with Material 3 (BOM 2026.03.01)
 - **Architecture**: MVVM + Clean Architecture
-- **DI**: Hilt
-- **Database**: Room
-- **Async**: Kotlin Coroutines + Flow
-- **Testing**: JUnit, MockK, Robolectric
-- **Code Coverage**: Kover
-- **Static Analysis**: Detekt
+- **DI**: Hilt 2.59.2
+- **Database**: Room 2.8.4
+- **Async**: Kotlin Coroutines + Flow 1.10.2
+- **Testing**: JUnit 4.13.2, MockK 1.14.9, Robolectric 4.16.1
+- **Code Coverage**: Kover 0.9.8
+- **Static Analysis**: Detekt 1.23.8
+- **Build**: AGP 9.1.0, Gradle 9.5.0-milestone-7
 
 ## Development Standards
 
@@ -150,3 +151,4 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 - Built with [Google's Android Architecture Components](https://developer.android.com/topic/architecture)
 - Uses [miniDNS](https://github.com/AgentPlus/MiniDNS) for DNS packet processing
 - Inspired by [AdAway](https://adaway.org/) and similar hosts-based ad blockers
+- App icon designed by [Daryl Pong](https://www.linkedin.com/in/darylpong/)
