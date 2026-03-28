@@ -1,12 +1,12 @@
 # ProxyHosts
 
-An Android application that enables local DNS-based ad blocking and custom host management through a device-wide VPN tunnel.
+An Android application that provides local DNS-based proxy and custom host management through a device-wide VPN tunnel.
 
 ## Overview
 
 ProxyHosts intercepts DNS queries on your Android device and resolves them based on a user-defined hosts file. This allows you to:
 
-- Block ads and trackers at the DNS level across all apps
+- Redirect domains to custom IP addresses for development, testing, or network management
 - Create custom domain redirections
 - Implement network-wide filtering without requiring root access
 
@@ -150,5 +150,5 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 
 - Built with [Google's Android Architecture Components](https://developer.android.com/topic/architecture)
 - Uses [miniDNS](https://github.com/AgentPlus/MiniDNS) for DNS packet processing
-- Inspired by [AdAway](https://adaway.org/) and similar hosts-based ad blockers
+- Inspired by similar hosts-based DNS proxy applications
 - App icon designed by [Daryl Pong](https://www.linkedin.com/in/darylpong/)
